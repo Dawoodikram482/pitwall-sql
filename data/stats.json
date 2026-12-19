@@ -1,0 +1,312 @@
+{
+  "ambiguous_namings_dropped": {},
+  "builder": "pitwall-sql 0.0.0",
+  "by_category": {
+    "flags": {
+      "test": 32,
+      "train": 136,
+      "validation": 16
+    },
+    "grid": {
+      "test": 80,
+      "train": 170,
+      "validation": 20
+    },
+    "neutralisations": {
+      "test": 24,
+      "train": 100,
+      "validation": 12
+    },
+    "pace": {
+      "test": 160,
+      "train": 502,
+      "validation": 60
+    },
+    "pit_stops": {
+      "test": 104,
+      "train": 266,
+      "validation": 32
+    },
+    "results": {
+      "test": 112,
+      "train": 476,
+      "validation": 56
+    },
+    "season": {
+      "test": 10,
+      "train": 97,
+      "validation": 17
+    },
+    "tyres": {
+      "test": 58,
+      "train": 248,
+      "validation": 26
+    },
+    "weather": {
+      "test": 24,
+      "train": 102,
+      "validation": 12
+    }
+  },
+  "by_difficulty": {
+    "easy": {
+      "test": 264,
+      "train": 1106,
+      "validation": 132
+    },
+    "hard": {
+      "test": 80,
+      "train": 171,
+      "validation": 20
+    },
+    "medium": {
+      "test": 260,
+      "train": 820,
+      "validation": 99
+    }
+  },
+  "by_template": {
+    "flags.blue_flags": {
+      "test": 24,
+      "train": 102,
+      "validation": 12
+    },
+    "flags.yellow_laps": {
+      "test": 8,
+      "train": 34,
+      "validation": 4
+    },
+    "grid.biggest_gainer": {
+      "test": 8,
+      "train": 34,
+      "validation": 4
+    },
+    "grid.driver_grid": {
+      "test": 24,
+      "train": 102,
+      "validation": 12
+    },
+    "grid.pole": {
+      "test": 8,
+      "train": 34,
+      "validation": 4
+    },
+    "grid.positions_gained": {
+      "test": 40,
+      "train": 0,
+      "validation": 0
+    },
+    "neutralisations.count": {
+      "test": 16,
+      "train": 68,
+      "validation": 8
+    },
+    "neutralisations.periods": {
+      "test": 8,
+      "train": 32,
+      "validation": 4
+    },
+    "pace.best_sector": {
+      "test": 8,
+      "train": 34,
+      "validation": 4
+    },
+    "pace.driver_average": {
+      "test": 24,
+      "train": 102,
+      "validation": 12
+    },
+    "pace.driver_best_lap": {
+      "test": 24,
+      "train": 102,
+      "validation": 12
+    },
+    "pace.fastest_lap": {
+      "test": 8,
+      "train": 34,
+      "validation": 4
+    },
+    "pace.laps_led": {
+      "test": 24,
+      "train": 102,
+      "validation": 12
+    },
+    "pace.leader_at_lap": {
+      "test": 16,
+      "train": 68,
+      "validation": 8
+    },
+    "pace.position_at_lap": {
+      "test": 16,
+      "train": 60,
+      "validation": 8
+    },
+    "pace.top_speed": {
+      "test": 40,
+      "train": 0,
+      "validation": 0
+    },
+    "pit_stops.driver_count": {
+      "test": 24,
+      "train": 102,
+      "validation": 12
+    },
+    "pit_stops.driver_laps": {
+      "test": 24,
+      "train": 96,
+      "validation": 12
+    },
+    "pit_stops.fastest": {
+      "test": 8,
+      "train": 34,
+      "validation": 4
+    },
+    "pit_stops.team_average": {
+      "test": 40,
+      "train": 0,
+      "validation": 0
+    },
+    "pit_stops.total": {
+      "test": 8,
+      "train": 34,
+      "validation": 4
+    },
+    "results.driver_finish": {
+      "test": 24,
+      "train": 102,
+      "validation": 12
+    },
+    "results.driver_points": {
+      "test": 24,
+      "train": 102,
+      "validation": 12
+    },
+    "results.head_to_head": {
+      "test": 16,
+      "train": 68,
+      "validation": 8
+    },
+    "results.podium": {
+      "test": 8,
+      "train": 34,
+      "validation": 4
+    },
+    "results.retirements": {
+      "test": 8,
+      "train": 34,
+      "validation": 4
+    },
+    "results.team_points": {
+      "test": 16,
+      "train": 68,
+      "validation": 8
+    },
+    "results.winner": {
+      "test": 8,
+      "train": 34,
+      "validation": 4
+    },
+    "results.winning_margin": {
+      "test": 8,
+      "train": 34,
+      "validation": 4
+    },
+    "season.driver_race_points": {
+      "test": 2,
+      "train": 36,
+      "validation": 12
+    },
+    "season.driver_wins": {
+      "test": 4,
+      "train": 44,
+      "validation": 2
+    },
+    "season.driver_won_races": {
+      "test": 4,
+      "train": 6,
+      "validation": 2
+    },
+    "season.team_podiums": {
+      "test": 0,
+      "train": 10,
+      "validation": 1
+    },
+    "season.winners": {
+      "test": 0,
+      "train": 1,
+      "validation": 0
+    },
+    "tyres.compound_usage": {
+      "test": 8,
+      "train": 34,
+      "validation": 4
+    },
+    "tyres.driver_compounds": {
+      "test": 24,
+      "train": 102,
+      "validation": 12
+    },
+    "tyres.longest_stint": {
+      "test": 8,
+      "train": 34,
+      "validation": 4
+    },
+    "tyres.starting_compound": {
+      "test": 18,
+      "train": 78,
+      "validation": 6
+    },
+    "weather.conditions": {
+      "test": 8,
+      "train": 34,
+      "validation": 4
+    },
+    "weather.rain": {
+      "test": 8,
+      "train": 34,
+      "validation": 4
+    },
+    "weather.track_temperature": {
+      "test": 8,
+      "train": 34,
+      "validation": 4
+    }
+  },
+  "dropped": {
+    "grid.positions_gained: over the unseen cap": 98,
+    "neutralisations.periods: empty": 1,
+    "pace.position_at_lap: empty": 4,
+    "pace.top_speed: all null": 2,
+    "pace.top_speed: over the unseen cap": 94,
+    "pit_stops.driver_laps: empty": 3,
+    "pit_stops.team_average: over the unseen cap": 52,
+    "season.driver_won_races: empty": 19
+  },
+  "examples": {
+    "test": 604,
+    "train": 2097,
+    "validation": 251
+  },
+  "max_rows": 60,
+  "max_unseen": 40,
+  "seasons": [
+    2026
+  ],
+  "seed": 23,
+  "test_races": [
+    "Italian Grand Prix",
+    "Japanese Grand Prix",
+    "Las Vegas Grand Prix",
+    "Monaco Grand Prix"
+  ],
+  "unseen_templates": [
+    "grid.positions_gained",
+    "pace.top_speed",
+    "pit_stops.team_average"
+  ],
+  "validation_races": [
+    "British Grand Prix",
+    "Qatar Grand Prix"
+  ],
+  "variants": 2
+}

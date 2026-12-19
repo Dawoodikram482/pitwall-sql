@@ -14,9 +14,59 @@ evaluation that compares it with a prompted baseline.
 
 | Story | What | State |
 | --- | --- | --- |
-| PW-23 | Execution-validated text-to-SQL dataset with splits and a dataset card | Next |
-| PW-24 | QLoRA fine-tune on Kaggle with config-pinned runs | Planned |
+| PW-23 | Execution-validated text-to-SQL dataset with splits and a dataset card | Done (0.1.0) |
+| PW-24 | QLoRA fine-tune on Kaggle with config-pinned runs | Next |
 | PW-25 | Execution accuracy against a prompted baseline; publish to Hugging Face Hub | Planned |
+
+## The dataset
+
+[`data/`](data/README.md) holds 2,952 questions about the 2026 season, each with a
+PostgreSQL query that answers it and a fingerprint of the query's result:
+
+```json
+{"question": "Who set the fastest lap at the 2026 race at Lusail, and what was the time?",
+ "sql": "SELECT d.name_acronym, l.lap_number, l.lap_duration FROM laps l JOIN sessions s ON ... WHERE s.session_name = 'Race' AND m.year = 2026 AND m.circuit_short_name = 'Lusail' AND l.lap_duration IS NOT NULL ORDER BY l.lap_duration, l.lap_number LIMIT 1",
+ "result": {"row_count": 1, "digest": "...", "preview": [["ANT", 37, 85.407]]}}
+```
+
+| Split | Examples | Races |
+| --- | --- | --- |
+| train | 2,097 | 17 races |
+| validation | 251 | British, Qatar |
+| test | 604 | Italian, Japanese, Las Vegas, Monaco; plus three templates never seen in training |
+
+- **From templates over real data.** 41 templates (results, grid, pace, pit stops, tyres,
+  safety cars, flags, weather, season totals), each with two to four phrasings, are filled
+  with real races, drivers, teams, laps and compounds.
+- **Named the way people name things.** A race is "the 2026 Singapore Grand Prix", "the
+  2026 Singapore GP", "Marina Bay in 2026", "the 2026 race at Singapore" or "the 2026 race
+  in Japan"; a driver is "VER", "Verstappen" or "Max Verstappen". Each name filters on its
+  own column, so the model learns to link the question to the schema.
+- **Execution-validated.** Every query passes the SELECT-only safety check and runs
+  read-only with a timeout. Every name of the same race or driver must return exactly the
+  same rows; a name that does not (a country with two races) is dropped, not guessed.
+- **Generalisation, measured.** Test races are never seen in training, and three
+  templates are test-only, to see whether the model composes SQL it was never shown.
+- **Reproducible.** The same database and seed give byte-identical files; tests check the
+  committed files (unique ids and questions, held-out races, safe SQL, stats in step).
+
+The [dataset card](data/README.md) has the details, statistics and limitations. Rebuild
+from a Pit Wall database (the read-only login is enough):
+
+```bash
+uv run poe build-dataset    # DATABASE_URL from the environment or .env
+```
+
+On your Neon database this covers 2023 to 2026; the committed build is the 2026 season.
+
+### The pieces
+
+| Module | What it does |
+| --- | --- |
+| `pitwall_sql.schema` | The schema prompt every model sees: tables, columns and what values look like |
+| `pitwall_sql.safety` | `check(sql)`: one read-only SELECT on the Pit Wall tables, or `UnsafeSQLError` |
+| `pitwall_sql.execute` | `run(conn, sql)`: safety check, read-only transaction, timeout, row limit; result digests |
+| `pitwall_sql.dataset` | Templates, naming forms, the validating builder and the dataset card |
 
 ## Quickstart
 
@@ -81,6 +131,7 @@ Copy `.env.example` to `.env` and adjust. `.env` is git-ignored.
 
 - [ADR 1: Record architecture decisions](docs/adr/0001-record-architecture-decisions.md)
 - [ADR 2: Use poethepoet as the task runner](docs/adr/0002-poethepoet-task-runner.md)
+- [ADR 3: A template dataset validated by execution, split by race](docs/adr/0003-execution-validated-template-dataset.md)
 
 ## License
 
