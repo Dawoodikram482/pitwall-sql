@@ -1,6 +1,6 @@
 [project]
 name = "pitwall-sql"
-version = "0.0.0"
+version = "0.1.0"
 description = "Pit Wall text-to-SQL: an execution-validated dataset and a QLoRA fine-tuned model for F1 questions"
 readme = "README.md"
 license = "MIT"
@@ -10,6 +10,9 @@ keywords = ["formula-1", "f1", "text-to-sql", "llm", "fine-tuning", "qlora", "da
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.143.0",
+    "psycopg[binary]>=3.3",
+    "pydantic>=2.12",
+    "sqlglot>=27",
     "uvicorn[standard]>=0.54.0",
 ]
 
@@ -25,6 +28,7 @@ dev = [
     "pytest>=9.1.1",
     "pytest-cov>=7.1.0",
     "ruff>=0.17.0",
+    "testcontainers[postgres]>=4.15.0",
 ]
 
 [build-system]
@@ -35,6 +39,7 @@ build-backend = "uv_build"
 # Tasks: uv run poe <task>   (works the same on Windows, macOS and Linux)
 # ---------------------------------------------------------------------------
 [tool.poe.tasks]
+build-dataset = { cmd = "python -m pitwall_sql.dataset.build", help = "Rebuild data/ from DATABASE_URL, validating every query", envfile = ".env" }
 format = { sequence = [{ cmd = "ruff check --fix ." }, { cmd = "ruff format ." }], help = "Fix lint issues and format the code" }
 lint = { sequence = [{ cmd = "ruff check ." }, { cmd = "ruff format --check ." }], help = "Lint and check formatting" }
 typecheck = { cmd = "mypy", help = "Type-check with mypy --strict" }
@@ -80,7 +85,11 @@ ignore = [
 convention = "google"
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101", "D", "ANN401"]
+"tests/**" = ["S101", "S311", "D", "ANN401"]
+# SQL built from constant fragments on purpose: the dataset's queries, never user input.
+"src/pitwall_sql/dataset/templates.py" = ["S608"]
+# Markdown with long table rows and example JSON, not code.
+"src/pitwall_sql/dataset/card.py" = ["E501", "S608"]
 
 [tool.ruff.format]
 line-ending = "lf"
@@ -99,6 +108,7 @@ warn_unreachable = true
 # Pytest and coverage
 # ---------------------------------------------------------------------------
 [tool.pytest.ini_options]
+markers = ["postgres: needs the fixture database (TEST_DATABASE_URL or Docker); skipped otherwise"]
 testpaths = ["tests"]
 addopts = ["-ra", "--strict-markers", "--strict-config", "--cov", "--cov-report=term-missing"]
 xfail_strict = true
