@@ -1,0 +1,61 @@
+# Pit Wall text-to-SQL: QLoRA fine-tune of Qwen2.5-Coder-1.5B-Instruct (PW-24).
+#
+# Everything the run depends on is pinned here: the base model's commit, the data's
+# fingerprints, the seed and every hyperparameter. The library versions are pinned by
+# uv.lock (requirements/kaggle.txt on Kaggle). Run it with:
+#
+#     python -m pitwall_sql.train --config configs/qwen2.5-coder-1.5b-qlora.toml
+#
+# Sized for one 16 GB T4 (Kaggle): 8,312 examples x 1 epoch = 520 steps of 16 examples
+# (2 per batch x 8 accumulated: the schema makes each example about 2,000 tokens, and the
+# logits over Qwen's 152k vocabulary are what fill the memory), about 4.5 hours with the
+# evaluation. ADR 4 explains the choices.
+
+[run]
+name = "qwen2.5-coder-1.5b-qlora-v1"
+seed = 42
+
+[model]
+id = "Qwen/Qwen2.5-Coder-1.5B-Instruct"
+revision = "e3b23484d3a9a85090a66068cd8396cc015c3637"
+
+[quantization]
+load_in_4bit = true
+quant_type = "nf4"
+double_quant = true
+
+[lora]
+r = 16
+alpha = 32
+dropout = 0.05
+target_modules = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+
+[training]
+epochs = 1
+learning_rate = 2e-4
+scheduler = "cosine"
+warmup_ratio = 0.05
+weight_decay = 0.0
+max_grad_norm = 1.0
+batch_size = 2
+gradient_accumulation = 8
+max_length = 3072
+gradient_checkpointing = true
+optimizer = "paged_adamw_8bit"
+precision = "auto"
+eval_steps = 100
+logging_steps = 10
+
+[data]
+dir = "data"
+train_sha256 = "5ebddbff7accf96d2b049e660f16bb262f54a99db6a446c25e77920711b8878e"
+validation_sha256 = "85b1511fb53d29a890e44a792263c42897f9a2d398644ce3e0f0ebc85b3e34f5"
+
+[evaluation]
+loss_examples = 256
+max_new_tokens = 320
+batch_size = 8
+
+[hub]
+repo = "pitwall-sql-qwen2.5-coder-1.5b-qlora"
+private = true

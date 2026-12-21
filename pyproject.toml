@@ -1,6 +1,6 @@
 [project]
 name = "pitwall-sql"
-version = "0.1.0"
+version = "0.2.0"
 description = "Pit Wall text-to-SQL: an execution-validated dataset and a QLoRA fine-tuned model for F1 questions"
 readme = "README.md"
 license = "MIT"
@@ -14,6 +14,22 @@ dependencies = [
     "pydantic>=2.12",
     "sqlglot>=27",
     "uvicorn[standard]>=0.54.0",
+]
+
+[project.optional-dependencies]
+# Fine-tuning (PW-24): only on a GPU machine (Kaggle, GCP) or the CPU smoke test. The
+# service and the dataset builder never import these. On Kaggle the notebook keeps the
+# image's own torch, which matches its GPU driver, and installs the rest from
+# requirements/kaggle.txt, exported from uv.lock.
+train = [
+    "accelerate>=1.16",
+    "bitsandbytes>=0.51",
+    "datasets>=5.2",
+    "huggingface-hub>=2.8",
+    "peft>=0.22",
+    "torch>=2.6",
+    "transformers>=5.27",
+    "trl>=1.20",
 ]
 
 [project.scripts]
@@ -40,6 +56,11 @@ build-backend = "uv_build"
 # ---------------------------------------------------------------------------
 [tool.poe.tasks]
 build-dataset = { cmd = "python -m pitwall_sql.dataset.build", help = "Rebuild data/ from DATABASE_URL, validating every query", envfile = ".env" }
+train = { cmd = "python -m pitwall_sql.train", help = "Fine-tune: poe train --config configs/<run>.toml (needs uv sync --extra train and a GPU)", envfile = ".env" }
+smoke = { cmd = "pytest -m train --no-cov", help = "Train a tiny model end to end on CPU (needs uv sync --extra train)" }
+evaluate = { cmd = "python -m pitwall_sql.evaluate", help = "Score a predictions file: poe evaluate <file> [--split test]", envfile = ".env" }
+pin-data = { cmd = "python tools/pin_data.py", help = "Write the current data fingerprints into configs/*.toml (--check to verify)" }
+kaggle-requirements = { cmd = "python tools/kaggle_requirements.py", help = "Regenerate requirements/kaggle.txt from uv.lock (--check to verify)" }
 format = { sequence = [{ cmd = "ruff check --fix ." }, { cmd = "ruff format ." }], help = "Fix lint issues and format the code" }
 lint = { sequence = [{ cmd = "ruff check ." }, { cmd = "ruff format --check ." }], help = "Lint and check formatting" }
 typecheck = { cmd = "mypy", help = "Type-check with mypy --strict" }
@@ -90,6 +111,9 @@ convention = "google"
 "src/pitwall_sql/dataset/templates.py" = ["S608"]
 # Markdown with long table rows and example JSON, not code.
 "src/pitwall_sql/dataset/card.py" = ["E501", "S608"]
+"src/pitwall_sql/train/card.py" = ["E501"]
+# The Kaggle notebook: /tmp on purpose (kept out of the saved output), imports where they are needed.
+"notebooks/*.ipynb" = ["S108", "S603", "E402", "ANN003"]
 
 [tool.ruff.format]
 line-ending = "lf"
@@ -100,15 +124,24 @@ line-ending = "lf"
 [tool.mypy]
 strict = true
 python_version = "3.12"
-files = ["src", "tests"]
+files = ["src", "tests", "tools"]
 plugins = ["pydantic.mypy"]
 warn_unreachable = true
+
+# The fine-tuning stack is an optional extra, not installed for the type check; its
+# modules are typed as Any there. pitwall_sql.train.hf is the only code that uses them.
+[[tool.mypy.overrides]]
+module = ["torch.*", "transformers.*", "peft.*", "trl.*", "datasets.*", "huggingface_hub.*", "tokenizers.*", "kaggle_secrets"]
+ignore_missing_imports = true
 
 # ---------------------------------------------------------------------------
 # Pytest and coverage
 # ---------------------------------------------------------------------------
 [tool.pytest.ini_options]
-markers = ["postgres: needs the fixture database (TEST_DATABASE_URL or Docker); skipped otherwise"]
+markers = [
+    "postgres: needs the fixture database (TEST_DATABASE_URL or Docker); skipped otherwise",
+    "train: needs the train extra (torch, Transformers); skipped otherwise",
+]
 testpaths = ["tests"]
 addopts = ["-ra", "--strict-markers", "--strict-config", "--cov", "--cov-report=term-missing"]
 xfail_strict = true
@@ -116,6 +149,8 @@ xfail_strict = true
 [tool.coverage.run]
 source = ["pitwall_sql"]
 branch = true
+# Need torch: covered by the CPU smoke test (poe smoke), which CI runs in its own job.
+omit = ["*/pitwall_sql/train/hf.py", "*/pitwall_sql/train/__main__.py"]
 
 [tool.coverage.report]
 fail_under = 80

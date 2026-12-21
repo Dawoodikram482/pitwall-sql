@@ -51,6 +51,33 @@ jobs:
         if: runner.os != 'Linux'
         run: uv run pytest -m "not postgres" --no-cov
 
+  train-smoke:
+    name: Fine-tuning smoke test (CPU)
+    runs-on: ubuntu-latest
+    needs: checks
+    steps:
+      - uses: actions/checkout@v7
+
+      # The train extra pulls torch with its CUDA libraries (several GB): not worth caching,
+      # and the runner needs the room.
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.3.0
+        with:
+          enable-cache: false
+
+      - name: Install with the train extra
+        run: uv sync --locked --extra train
+
+      # Trains a tiny model built on the spot through the real pipeline (data checks,
+      # LoRA, TRL, generation, scoring, manifest, card) and checks a rerun is identical.
+      - name: Train a tiny model end to end
+        run: uv run poe smoke
+        env:
+          HF_HUB_OFFLINE: "1"
+
   docker:
     name: Docker build and smoke test
     runs-on: ubuntu-latest
