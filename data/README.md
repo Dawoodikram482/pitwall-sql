@@ -28,8 +28,8 @@ configs:
 
 Questions about Formula 1 races in plain English, each paired with a PostgreSQL query that
 answers it over the [Pit Wall](https://github.com/Dawoodikram482/agent-avenger) database,
-and a fingerprint of the query's result. 2,952 examples (train: 2,097 | validation: 251 | test: 604) from the 2026
-season(s), built by `pitwall-sql` (pitwall-sql 0.0.0, seed 23).
+and a fingerprint of the query's result. 11,305 examples (train: 8,312 | validation: 977 | test: 2,016) from the 2023, 2024, 2025, 2026
+season(s), built by `pitwall-sql` (pitwall-sql 0.1.0, seed 23).
 
 ```json
 {"question": "Who set the fastest lap at the 2026 race at Lusail, and what was the time?",
@@ -68,9 +68,9 @@ drivers, teams, laps and compounds from the database.
 
 | Split | Examples | What is in it |
 | --- | --- | --- |
-| train | 2,097 | Every race except the held-out ones |
-| validation | 251 | British Grand Prix, Qatar Grand Prix |
-| test | 604 | Italian Grand Prix, Japanese Grand Prix, Las Vegas Grand Prix, Monaco Grand Prix; plus the unseen templates |
+| train | 8,312 | Every race except the held-out ones |
+| validation | 977 | British Grand Prix, Qatar Grand Prix |
+| test | 2,016 | Italian Grand Prix, Japanese Grand Prix, Las Vegas Grand Prix, Monaco Grand Prix; plus the unseen templates |
 
 - **Held-out races:** questions about a test or validation race never appear in training,
   in any season. Season-level questions are split by a stable hash.
@@ -80,21 +80,21 @@ drivers, teams, laps and compounds from the database.
 
 | Category | train | validation | test |
 | --- | --- | --- | --- |
-| flags | 136 | 16 | 32 |
-| grid | 170 | 20 | 80 |
-| neutralisations | 100 | 12 | 24 |
-| pace | 502 | 60 | 160 |
-| pit_stops | 266 | 32 | 104 |
-| results | 476 | 56 | 112 |
-| season | 97 | 17 | 10 |
-| tyres | 248 | 26 | 58 |
-| weather | 102 | 12 | 24 |
+| flags | 546 | 62 | 124 |
+| grid | 688 | 80 | 200 |
+| neutralisations | 376 | 46 | 80 |
+| pace | 2,026 | 238 | 512 |
+| pit_stops | 984 | 118 | 274 |
+| results | 1,914 | 224 | 446 |
+| season | 362 | 43 | 48 |
+| tyres | 1,002 | 118 | 236 |
+| weather | 414 | 48 | 96 |
 
 | Difficulty | train | validation | test |
 | --- | --- | --- | --- |
-| easy | 1,106 | 132 | 264 |
-| hard | 171 | 20 | 80 |
-| medium | 820 | 99 | 260 |
+| easy | 4,392 | 520 | 1,022 |
+| hard | 693 | 81 | 200 |
+| medium | 3,227 | 376 | 794 |
 
 ## Fields
 
