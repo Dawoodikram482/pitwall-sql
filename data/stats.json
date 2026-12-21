@@ -1,95 +1,95 @@
 {
   "ambiguous_namings_dropped": {},
-  "builder": "pitwall-sql 0.0.0",
+  "builder": "pitwall-sql 0.1.0",
   "by_category": {
     "flags": {
-      "test": 32,
-      "train": 136,
-      "validation": 16
+      "test": 124,
+      "train": 546,
+      "validation": 62
     },
     "grid": {
-      "test": 80,
-      "train": 170,
-      "validation": 20
+      "test": 200,
+      "train": 688,
+      "validation": 80
     },
     "neutralisations": {
-      "test": 24,
-      "train": 100,
-      "validation": 12
+      "test": 80,
+      "train": 376,
+      "validation": 46
     },
     "pace": {
-      "test": 160,
-      "train": 502,
-      "validation": 60
+      "test": 512,
+      "train": 2026,
+      "validation": 238
     },
     "pit_stops": {
-      "test": 104,
-      "train": 266,
-      "validation": 32
+      "test": 274,
+      "train": 984,
+      "validation": 118
     },
     "results": {
-      "test": 112,
-      "train": 476,
-      "validation": 56
+      "test": 446,
+      "train": 1914,
+      "validation": 224
     },
     "season": {
-      "test": 10,
-      "train": 97,
-      "validation": 17
+      "test": 48,
+      "train": 362,
+      "validation": 43
     },
     "tyres": {
-      "test": 58,
-      "train": 248,
-      "validation": 26
+      "test": 236,
+      "train": 1002,
+      "validation": 118
     },
     "weather": {
-      "test": 24,
-      "train": 102,
-      "validation": 12
+      "test": 96,
+      "train": 414,
+      "validation": 48
     }
   },
   "by_difficulty": {
     "easy": {
-      "test": 264,
-      "train": 1106,
-      "validation": 132
+      "test": 1022,
+      "train": 4392,
+      "validation": 520
     },
     "hard": {
-      "test": 80,
-      "train": 171,
-      "validation": 20
+      "test": 200,
+      "train": 693,
+      "validation": 81
     },
     "medium": {
-      "test": 260,
-      "train": 820,
-      "validation": 99
+      "test": 794,
+      "train": 3227,
+      "validation": 376
     }
   },
   "by_template": {
     "flags.blue_flags": {
-      "test": 24,
-      "train": 102,
-      "validation": 12
+      "test": 96,
+      "train": 414,
+      "validation": 48
     },
     "flags.yellow_laps": {
-      "test": 8,
-      "train": 34,
-      "validation": 4
+      "test": 28,
+      "train": 132,
+      "validation": 14
     },
     "grid.biggest_gainer": {
-      "test": 8,
-      "train": 34,
-      "validation": 4
+      "test": 32,
+      "train": 138,
+      "validation": 16
     },
     "grid.driver_grid": {
-      "test": 24,
-      "train": 102,
-      "validation": 12
+      "test": 96,
+      "train": 412,
+      "validation": 48
     },
     "grid.pole": {
-      "test": 8,
-      "train": 34,
-      "validation": 4
+      "test": 32,
+      "train": 138,
+      "validation": 16
     },
     "grid.positions_gained": {
       "test": 40,
@@ -97,49 +97,49 @@
       "validation": 0
     },
     "neutralisations.count": {
-      "test": 16,
-      "train": 68,
-      "validation": 8
+      "test": 64,
+      "train": 276,
+      "validation": 32
     },
     "neutralisations.periods": {
-      "test": 8,
-      "train": 32,
-      "validation": 4
+      "test": 16,
+      "train": 100,
+      "validation": 14
     },
     "pace.best_sector": {
-      "test": 8,
-      "train": 34,
-      "validation": 4
+      "test": 32,
+      "train": 138,
+      "validation": 16
     },
     "pace.driver_average": {
-      "test": 24,
-      "train": 102,
-      "validation": 12
+      "test": 96,
+      "train": 414,
+      "validation": 48
     },
     "pace.driver_best_lap": {
-      "test": 24,
-      "train": 102,
-      "validation": 12
+      "test": 92,
+      "train": 396,
+      "validation": 48
     },
     "pace.fastest_lap": {
-      "test": 8,
-      "train": 34,
-      "validation": 4
+      "test": 32,
+      "train": 138,
+      "validation": 16
     },
     "pace.laps_led": {
-      "test": 24,
-      "train": 102,
-      "validation": 12
+      "test": 96,
+      "train": 414,
+      "validation": 48
     },
     "pace.leader_at_lap": {
-      "test": 16,
-      "train": 68,
-      "validation": 8
+      "test": 64,
+      "train": 276,
+      "validation": 32
     },
     "pace.position_at_lap": {
-      "test": 16,
-      "train": 60,
-      "validation": 8
+      "test": 60,
+      "train": 250,
+      "validation": 30
     },
     "pace.top_speed": {
       "test": 40,
@@ -147,19 +147,19 @@
       "validation": 0
     },
     "pit_stops.driver_count": {
-      "test": 24,
-      "train": 102,
-      "validation": 12
+      "test": 96,
+      "train": 414,
+      "validation": 48
     },
     "pit_stops.driver_laps": {
-      "test": 24,
-      "train": 96,
-      "validation": 12
+      "test": 88,
+      "train": 354,
+      "validation": 44
     },
     "pit_stops.fastest": {
-      "test": 8,
-      "train": 34,
-      "validation": 4
+      "test": 18,
+      "train": 78,
+      "validation": 10
     },
     "pit_stops.team_average": {
       "test": 40,
@@ -167,129 +167,138 @@
       "validation": 0
     },
     "pit_stops.total": {
-      "test": 8,
-      "train": 34,
-      "validation": 4
+      "test": 32,
+      "train": 138,
+      "validation": 16
     },
     "results.driver_finish": {
-      "test": 24,
-      "train": 102,
-      "validation": 12
+      "test": 96,
+      "train": 414,
+      "validation": 48
     },
     "results.driver_points": {
-      "test": 24,
-      "train": 102,
-      "validation": 12
+      "test": 96,
+      "train": 414,
+      "validation": 48
     },
     "results.head_to_head": {
-      "test": 16,
-      "train": 68,
-      "validation": 8
+      "test": 64,
+      "train": 276,
+      "validation": 32
     },
     "results.podium": {
-      "test": 8,
-      "train": 34,
-      "validation": 4
+      "test": 32,
+      "train": 138,
+      "validation": 16
     },
     "results.retirements": {
-      "test": 8,
-      "train": 34,
-      "validation": 4
+      "test": 30,
+      "train": 120,
+      "validation": 16
     },
     "results.team_points": {
-      "test": 16,
-      "train": 68,
-      "validation": 8
+      "test": 64,
+      "train": 276,
+      "validation": 32
     },
     "results.winner": {
-      "test": 8,
-      "train": 34,
-      "validation": 4
+      "test": 32,
+      "train": 138,
+      "validation": 16
     },
     "results.winning_margin": {
-      "test": 8,
-      "train": 34,
-      "validation": 4
+      "test": 32,
+      "train": 138,
+      "validation": 16
     },
     "season.driver_race_points": {
-      "test": 2,
-      "train": 36,
-      "validation": 12
+      "test": 18,
+      "train": 146,
+      "validation": 20
     },
     "season.driver_wins": {
-      "test": 4,
-      "train": 44,
-      "validation": 2
+      "test": 22,
+      "train": 150,
+      "validation": 12
     },
     "season.driver_won_races": {
-      "test": 4,
-      "train": 6,
-      "validation": 2
+      "test": 6,
+      "train": 28,
+      "validation": 6
     },
     "season.team_podiums": {
-      "test": 0,
-      "train": 10,
-      "validation": 1
+      "test": 2,
+      "train": 35,
+      "validation": 4
     },
     "season.winners": {
       "test": 0,
-      "train": 1,
-      "validation": 0
+      "train": 3,
+      "validation": 1
     },
     "tyres.compound_usage": {
-      "test": 8,
-      "train": 34,
-      "validation": 4
+      "test": 32,
+      "train": 138,
+      "validation": 16
     },
     "tyres.driver_compounds": {
-      "test": 24,
-      "train": 102,
-      "validation": 12
+      "test": 96,
+      "train": 414,
+      "validation": 48
     },
     "tyres.longest_stint": {
-      "test": 8,
-      "train": 34,
-      "validation": 4
+      "test": 32,
+      "train": 138,
+      "validation": 16
     },
     "tyres.starting_compound": {
-      "test": 18,
-      "train": 78,
-      "validation": 6
+      "test": 76,
+      "train": 312,
+      "validation": 38
     },
     "weather.conditions": {
-      "test": 8,
-      "train": 34,
-      "validation": 4
+      "test": 32,
+      "train": 138,
+      "validation": 16
     },
     "weather.rain": {
-      "test": 8,
-      "train": 34,
-      "validation": 4
+      "test": 32,
+      "train": 138,
+      "validation": 16
     },
     "weather.track_temperature": {
-      "test": 8,
-      "train": 34,
-      "validation": 4
+      "test": 32,
+      "train": 138,
+      "validation": 16
     }
   },
   "dropped": {
-    "grid.positions_gained: over the unseen cap": 98,
-    "neutralisations.periods: empty": 1,
-    "pace.position_at_lap: empty": 4,
-    "pace.top_speed: all null": 2,
-    "pace.top_speed: over the unseen cap": 94,
-    "pit_stops.driver_laps: empty": 3,
-    "pit_stops.team_average: over the unseen cap": 52,
-    "season.driver_won_races: empty": 19
+    "flags.yellow_laps: empty": 6,
+    "grid.driver_grid: empty": 1,
+    "grid.positions_gained: empty": 2,
+    "grid.positions_gained: over the unseen cap": 514,
+    "neutralisations.periods: empty": 28,
+    "pace.driver_best_lap: empty": 11,
+    "pace.position_at_lap: empty": 16,
+    "pace.top_speed: all null": 6,
+    "pace.top_speed: over the unseen cap": 506,
+    "pit_stops.driver_laps: empty": 36,
+    "pit_stops.fastest: empty": 40,
+    "pit_stops.team_average: over the unseen cap": 332,
+    "results.retirements: empty": 10,
+    "season.driver_won_races: empty": 72
   },
   "examples": {
-    "test": 604,
-    "train": 2097,
-    "validation": 251
+    "test": 2016,
+    "train": 8312,
+    "validation": 977
   },
   "max_rows": 60,
   "max_unseen": 40,
   "seasons": [
+    2023,
+    2024,
+    2025,
     2026
   ],
   "seed": 23,
