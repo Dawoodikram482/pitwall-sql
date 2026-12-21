@@ -15,12 +15,12 @@ evaluation that compares it with a prompted baseline.
 | Story | What | State |
 | --- | --- | --- |
 | PW-23 | Execution-validated text-to-SQL dataset with splits and a dataset card | Done (0.1.0) |
-| PW-24 | QLoRA fine-tune on Kaggle with config-pinned runs | Next |
-| PW-25 | Execution accuracy against a prompted baseline; publish to Hugging Face Hub | Planned |
+| PW-24 | QLoRA fine-tune on Kaggle with config-pinned runs | Done (0.2.0) |
+| PW-25 | Execution accuracy against a prompted baseline; publish to Hugging Face Hub | Next |
 
 ## The dataset
 
-[`data/`](data/README.md) holds 2,952 questions about the 2026 season, each with a
+[`data/`](data/README.md) holds 11,305 questions about the 2023 to 2026 seasons, each with a
 PostgreSQL query that answers it and a fingerprint of the query's result:
 
 ```json
@@ -31,9 +31,9 @@ PostgreSQL query that answers it and a fingerprint of the query's result:
 
 | Split | Examples | Races |
 | --- | --- | --- |
-| train | 2,097 | 17 races |
-| validation | 251 | British, Qatar |
-| test | 604 | Italian, Japanese, Las Vegas, Monaco; plus three templates never seen in training |
+| train | 8,312 | Every race except the six held out, in every season |
+| validation | 977 | British, Qatar |
+| test | 2,016 | Italian, Japanese, Las Vegas, Monaco; plus three templates never seen in training |
 
 - **From templates over real data.** 41 templates (results, grid, pace, pit stops, tyres,
   safety cars, flags, weather, season totals), each with two to four phrasings, are filled
@@ -57,7 +57,8 @@ from a Pit Wall database (the read-only login is enough):
 uv run poe build-dataset    # DATABASE_URL from the environment or .env
 ```
 
-On your Neon database this covers 2023 to 2026; the committed build is the 2026 season.
+The committed build is from the Neon database, 2023 to 2026. After a rebuild,
+`uv run poe pin-data` updates the data fingerprints in the training configs.
 
 ### The pieces
 
@@ -68,12 +69,52 @@ On your Neon database this covers 2023 to 2026; the committed build is the 2026 
 | `pitwall_sql.execute` | `run(conn, sql)`: safety check, read-only transaction, timeout, row limit; result digests |
 | `pitwall_sql.dataset` | Templates, naming forms, the validating builder and the dataset card |
 
+## Fine-tuning
+
+`Qwen2.5-Coder-1.5B-Instruct` learns the dataset with QLoRA: the base model is frozen in
+4-bit NF4 and a rank-16 LoRA adapter on every projection is trained, with the loss on the
+SQL only. It fits a single free 16 GB T4 on Kaggle; one epoch over the 8,312 training
+examples takes about four and a half hours, in one session.
+
+```bash
+python -m pitwall_sql.train --config configs/qwen2.5-coder-1.5b-qlora.toml
+```
+
+- **One file pins the run.** [`configs/qwen2.5-coder-1.5b-qlora.toml`](configs/qwen2.5-coder-1.5b-qlora.toml)
+  fixes the base model's commit, the seed, every hyperparameter and the fingerprints of
+  the training and validation files; the run refuses data that does not match. Library
+  versions come from `uv.lock` (on Kaggle, from the generated `requirements/kaggle.txt`).
+- **Same command everywhere.** [`notebooks/kaggle-train.ipynb`](notebooks/kaggle-train.ipynb)
+  only fetches a release tag and runs it; a GCP VM or any CUDA machine runs it with
+  `uv sync --extra train`. See [docs/training.md](docs/training.md).
+- **Survives a lost session.** Checkpoints are pushed to the Hub as they are saved, and a
+  rerun of the same configuration resumes from the last one; a repo that belongs to
+  another configuration is refused.
+- **Evaluated on the way out.** After training, the adapter writes SQL for the validation
+  split, scored for validity, exact match and, with `DATABASE_URL`, execution accuracy.
+  The test split is never read: it is kept for PW-25.
+- **Traceable.** Each adapter is uploaded with a model card and `manifest.json`: config
+  and its fingerprint, data fingerprints, git commit, library versions, GPU, losses and
+  validation scores.
+- **Tested without a GPU.** The smoke test (`uv run poe smoke`, run by CI) trains a tiny
+  model built on the spot through the same pipeline and checks that a rerun gives
+  identical losses.
+
+| Module | What it does |
+| --- | --- |
+| `pitwall_sql.prompt` | The one prompt for training, evaluation and serving; `extract_sql` |
+| `pitwall_sql.train.config` | The run configuration: validated, frozen, fingerprinted |
+| `pitwall_sql.train.hf` | Load in 4-bit, add the adapter, train with TRL, generate (the only torch code) |
+| `pitwall_sql.train.hub` | Hub repo, resumable checkpoints, the final upload |
+| `pitwall_sql.train.manifest`, `.card` | The run record and the model card |
+| `pitwall_sql.evaluate` | Validity, exact match and execution accuracy, by category and difficulty |
+
 ## Quickstart
 
 Requires [uv](https://docs.astral.sh/uv/getting-started/installation/). uv installs Python 3.12 itself if needed.
 
 ```bash
-uv sync              # create .venv with all dependencies
+uv sync              # create .venv with all dependencies (add --extra train for fine-tuning)
 uv run poe check     # lint, type check and tests
 uv run poe run       # start the service on http://127.0.0.1:8000
 ```
@@ -96,8 +137,14 @@ Run `uv run poe` to list them.
 | `uv run poe check` | Everything CI runs: lint, type check, tests |
 | `uv run poe lint` | ruff lint and format check |
 | `uv run poe format` | Fix lint issues and format the code |
-| `uv run poe typecheck` | mypy --strict on `src`, `tests` and `scripts` |
+| `uv run poe typecheck` | mypy --strict on `src`, `tests` and `tools` |
 | `uv run poe test` | pytest with coverage |
+| `uv run poe build-dataset` | Rebuild `data/` from `DATABASE_URL`, validating every query |
+| `uv run poe train --config <file>` | Fine-tune (train extra, a GPU, `HF_TOKEN`) |
+| `uv run poe smoke` | Train a tiny model end to end on CPU (train extra) |
+| `uv run poe evaluate <predictions>` | Score a predictions file (`--split`, `DATABASE_URL` for execution) |
+| `uv run poe pin-data` | Write the current data fingerprints into every config in `configs/` |
+| `uv run poe kaggle-requirements` | Regenerate `requirements/kaggle.txt` from `uv.lock` |
 | `uv run poe run` | Start the service |
 | `uv run poe dev` | Start with auto-reload |
 | `uv run poe hooks` | Install the pre-commit hooks |
@@ -111,8 +158,13 @@ src/pitwall_sql/
 ├── domain/      Business models and ports (interfaces); depends on nothing else
 ├── adapters/    Implementations of ports: databases, HTTP clients, clocks
 └── __main__.py  Entry point: python -m pitwall_sql
-tests/           Unit and API tests
-docs/adr/        Architecture decision records
+tests/           Unit and API tests (tests/train: fine-tuning, with the CPU smoke test)
+configs/         One TOML file per training run
+notebooks/       The Kaggle notebook that runs a config on a free GPU
+requirements/    kaggle.txt: the locked training stack without torch (generated)
+tools/           kaggle_requirements.py, pin_data.py
+data/            The dataset and its card
+docs/            training.md (how to run a fine-tune) and adr/ (architecture decisions)
 ```
 
 Dependencies point inward: `api → services → domain ← adapters`. Services depend on
@@ -126,12 +178,15 @@ Copy `.env.example` to `.env` and adjust. `.env` is git-ignored.
 | --- | --- | --- |
 | `HOST` | `127.0.0.1` (Docker: `0.0.0.0`) | Address the server binds to |
 | `PORT` | `8000` | Port the server listens on |
+| `DATABASE_URL` | - | A Pit Wall database (read-only login) for `build-dataset` and execution accuracy |
+| `HF_TOKEN` | - | Hugging Face write token for `train` (never commit it) |
 
 ## Design decisions
 
 - [ADR 1: Record architecture decisions](docs/adr/0001-record-architecture-decisions.md)
 - [ADR 2: Use poethepoet as the task runner](docs/adr/0002-poethepoet-task-runner.md)
 - [ADR 3: A template dataset validated by execution, split by race](docs/adr/0003-execution-validated-template-dataset.md)
+- [ADR 4: QLoRA on Qwen2.5-Coder-1.5B, one pinned config per run](docs/adr/0004-qlora-pinned-runs.md)
 
 ## License
 

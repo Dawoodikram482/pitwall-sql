@@ -6,6 +6,38 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-21
+
+### Added
+
+- QLoRA fine-tuning (PW-24): `python -m pitwall_sql.train --config <file>` trains a LoRA
+  adapter on a 4-bit base with TRL (loss on the SQL only), generates SQL for the
+  validation split, scores it and uploads the adapter with a model card and a manifest.
+- `configs/qwen2.5-coder-1.5b-qlora.toml`: Qwen2.5-Coder-1.5B-Instruct pinned to its
+  commit, rank 16 on every projection, 1 epoch (520 steps), sized for one 16 GB T4;
+  validation loss on 256 sampled examples, generated SQL scored on all 977.
+- `poe pin-data`: writes the current data fingerprints into the configs after a rebuild.
+- Runs are pinned and checked: data fingerprints, the config's own fingerprint, the git
+  commit (marked dirty when uncommitted), library versions and the GPU are recorded; a
+  run refuses data that does not match and examples longer than `max_length`.
+- Resumable on Kaggle: checkpoints are pushed to the Hub's `last-checkpoint/` and a rerun
+  of the same config continues from there; another config's repo is refused.
+- `notebooks/kaggle-train.ipynb` and `requirements/kaggle.txt` (generated from `uv.lock`
+  without torch, so the image's driver-matched torch is kept).
+- `pitwall_sql.prompt`: the one prompt for training, evaluation and serving, and
+  `extract_sql` for model replies.
+- `pitwall_sql.evaluate`: validity, exact match and execution accuracy (both queries run on
+  the same database, drift from the dataset reported), by category, difficulty and
+  seen or unseen template; `poe evaluate`.
+- The `train` extra, `poe train`, `poe smoke`, `poe kaggle-requirements`; a CI job that
+  trains a tiny model end to end on CPU and checks a rerun is identical.
+- ADR 4 and `docs/training.md`.
+
+### Changed
+
+- `data/` is the build from the Neon database: 11,305 examples from the 2023 to 2026
+  seasons (train 8,312, validation 977, test 2,016). README updated to match.
+
 ## [0.1.0] - 2026-12-19
 
 ### Added
