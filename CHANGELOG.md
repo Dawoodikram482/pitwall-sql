@@ -6,6 +6,16 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-22
+
+### Fixed
+
+- Training on a T4 (Kaggle) failed at the first step: `torch.cuda.is_bf16_supported()` is
+  also true on a T4, where bf16 is only emulated, so "auto" chose bf16, and TRL's fused LM
+  head then called a bf16-to-fp32 matmul that needs compute capability 8.0. "auto" now
+  picks bf16 only on compute capability 8.0 and higher (fp16 on a T4), an explicit bf16 is
+  refused on older GPUs, and on those GPUs TRL's fused LM head uses its fp32 fallback.
+
 ## [0.2.0] - 2026-12-21
 
 ### Added
