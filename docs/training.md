@@ -18,7 +18,7 @@ model card, `manifest.json` and `eval/` results. Locally everything is in
 
 ## On Kaggle (free T4)
 
-1. Merge the release and let the release workflow tag it (`v0.2.0`).
+1. Merge the release and let the release workflow tag it (`v0.2.1`).
 2. On Kaggle, *Create > New Notebook > File > Import Notebook*, and upload
    `notebooks/kaggle-train.ipynb`.
 3. *Settings*: Accelerator **GPU T4 x2**, Internet **on** (phone verification is needed
@@ -41,7 +41,7 @@ train something different, add a new config with its own `run.name` and `hub.rep
 
 ```bash
 git clone https://github.com/<you>/pitwall-sql && cd pitwall-sql
-git checkout v0.2.0
+git checkout v0.2.1
 uv sync --locked --extra train       # torch and the training stack at the locked versions
 export HF_TOKEN=...                  # never commit it
 uv run poe train --config configs/qwen2.5-coder-1.5b-qlora.toml

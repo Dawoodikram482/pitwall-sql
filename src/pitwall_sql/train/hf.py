@@ -43,15 +43,50 @@ def accelerator() -> str:
     return "cpu"
 
 
+def ampere_or_newer() -> bool:
+    """True on GPUs with compute capability 8.0 or higher (A100, L4, RTX 30xx), which run bf16 natively.
+
+    ``torch.cuda.is_bf16_supported()`` is not enough: it also answers True on a T4 (7.5),
+    where bf16 is only emulated and some kernels refuse it outright.
+    """
+    return bool(torch.cuda.is_available() and torch.cuda.get_device_capability(0)[0] >= 8)
+
+
 def precision(requested: str) -> Precision:
-    """Resolve "auto": bf16 on GPUs that support it, fp16 on older ones (T4), fp32 on CPU."""
+    """Resolve "auto": bf16 on Ampere and newer, fp16 on older GPUs (T4), fp32 on CPU."""
     if requested != "auto":
         if requested in ("bf16", "fp16") and not torch.cuda.is_available():
             raise ValueError(f"precision {requested} needs a GPU; use auto or fp32 on CPU")
+        if requested == "bf16" and not ampere_or_newer():
+            raise ValueError(
+                "precision bf16 needs a GPU with compute capability 8.0 or higher; use auto or fp16"
+            )
         return cast(Precision, requested)
     if not torch.cuda.is_available():
         return "fp32"
-    return "bf16" if torch.cuda.is_bf16_supported() else "fp16"
+    return "bf16" if ampere_or_newer() else "fp16"
+
+
+def adapt_kernels() -> None:
+    """Make TRL's fused LM head work on GPUs older than Ampere (the T4).
+
+    TRL computes the loss without materialising the full logits, multiplying 16-bit tiles
+    into an fp32 accumulator with ``torch.addmm(..., out_dtype=torch.float32)``. PyTorch only
+    supports that on compute capability 8.0 and higher. TRL already has a fallback that
+    upcasts the tiles to fp32 first (the same result, a little slower); this switches it on
+    where the fast path is not supported. ``_MM_OUT_DTYPE`` is private, so a TRL release that
+    removes it stops the run here instead of failing in the middle of training.
+    """
+    if not torch.cuda.is_available() or ampere_or_newer():
+        return
+    from trl.kernels import chunked_logprob  # only needed on pre-Ampere GPUs
+
+    if not hasattr(chunked_logprob, "_MM_OUT_DTYPE"):
+        raise RuntimeError(
+            "trl.kernels.chunked_logprob no longer has _MM_OUT_DTYPE: check adapt_kernels in "
+            "pitwall_sql.train.hf against this TRL version before training on a pre-Ampere GPU"
+        )
+    chunked_logprob._MM_OUT_DTYPE = False  # see the docstring
 
 
 def load_tokenizer(source: str, revision: str | None = None) -> PreTrainedTokenizerBase:
@@ -184,6 +219,7 @@ def train(
             "raise max_length, or the trainer would cut off its SQL"
         )
     dtype = precision(config.training.precision)
+    adapt_kernels()
     set_seed(config.run.seed)
     model = with_adapter(config, load_base(config, dtype))
     trainer = SFTTrainer(
