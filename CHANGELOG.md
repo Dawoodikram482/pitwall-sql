@@ -6,6 +6,36 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-25
+
+### Added
+
+- The comparison (PW-25): `python -m pitwall_sql.compare` (`poe compare`) with `sample`,
+  `predict`, `upload`, `fetch`, `report` and `publish`. Four systems in
+  `configs/compare.toml`: the fine-tuned adapter, the same base without it, Qwen2.5-Coder-7B
+  with three worked examples, and gpt-oss-120b on Groq with the same examples.
+- Local systems run on a GPU in 4-bit (`compare.local`); a timed sample of questions alone
+  for latency, then batches. The hosted system runs one request at a time over an
+  OpenAI-compatible API, waits out short rate limits and stops cleanly at a daily one.
+  Both resume where they stopped.
+- The report: execution accuracy with 95% Wilson intervals, on the whole split and on a
+  fixed stratified sample of 150, by category, difficulty and seen or unseen template;
+  head-to-head tables with an exact McNemar test; latency p50 and p95; cost per 1,000
+  questions at list price; an error funnel with examples. Written to `results/<split>/`
+  (`README.md`, `report.json`, per-system outcomes).
+- `notebooks/kaggle-compare.ipynb`: the three GPU systems on Kaggle, each uploaded to the
+  adapter's Hub repo when it finishes.
+- `publish`: the results to `eval/<split>/` and a comparison section in the model card,
+  replaced on every publish; the repo becomes public only with `--public`.
+- `prompt.messages` takes worked examples; with none, the messages are the trained ones.
+- `docs/comparison.md` and ADR 5.
+
+### Changed
+
+- `poe pin-data` also pins the comparison's test-split fingerprint.
+- `Prediction` records latency and tokens when known.
+- The training notebook runs v0.3.0 (the training code is unchanged).
+
 ## [0.2.1] - 2026-12-22
 
 ### Fixed

@@ -40,6 +40,10 @@ class Prediction(BaseModel):
     id: str
     output: str
     sql: str
+    latency_ms: float | None = None
+    """Time to answer this question alone; None in a batched run (see the run record)."""
+    input_tokens: int | None = None
+    output_tokens: int | None = None
 
 
 class Outcome(BaseModel):

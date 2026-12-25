@@ -1,0 +1,135 @@
+# Fine-tuned against prompted: the text-to-SQL comparison (PW-25)
+
+PW-24 fine-tuned a small model, Qwen2.5-Coder-1.5B, to turn Formula 1 questions into SQL.
+This page explains how it is compared with models that were only *prompted*, what the
+numbers mean, and how to run the comparison again. The results themselves are in
+[results/test/README.md](../results/test/README.md), written by the code.
+
+## The question
+
+Is a 1.5B model fine-tuned on this one database worth it, compared with simply giving a
+general model the schema and a few examples? "Worth it" has three parts: is it right more
+often, is it fast enough, and what does it cost to run.
+
+## What answers
+
+| System | What it is | Why it is here |
+| --- | --- | --- |
+| `finetuned` | Qwen2.5-Coder-1.5B + the QLoRA adapter from PW-24 | The model under test. |
+| `base-1.5b` | The same model, no adapter, the same prompt | Shows exactly what fine-tuning bought: same weights, same prompt, only the adapter differs. |
+| `base-7b` | Qwen2.5-Coder-7B, prompted with 3 worked examples | Is a model five times bigger, with a good prompt, as good as a small tuned one? |
+| `gpt-oss-120b` | OpenAI's 120B open model on Groq, prompted with 3 worked examples | A strong general model of the kind an app would call over an API. |
+
+## Keeping it fair
+
+- **The same questions.** The 2,016 questions of the test split: four races the model
+  never saw in training (Italian, Japanese, Las Vegas, Monaco) and three question templates
+  that exist only in the test split.
+- **The same instructions and schema.** Every system gets the same system message
+  (`pitwall_sql.prompt`): the rules and the full schema. The prompted 7B and gpt-oss also
+  get three worked examples (a question and its SQL), taken from the train split, so they
+  see the exact form of answer wanted; the fine-tuned model learned that form in training.
+- **The same number format on the GPU.** The three local systems load as 4-bit weights
+  computing in fp16 on the same T4, exactly as the adapter was trained and evaluated.
+- **The same judge.** Every answer and every gold query runs on the same database, and
+  an answer counts as right when it returns the gold rows, in any order (execution accuracy).
+- **Greedy decoding.** Temperature 0 everywhere, so a rerun gives the same answers.
+- **Pinned weights.** Every model and adapter is recorded with its exact commit on the
+  Hugging Face Hub in `run.json`, next to the answers.
+
+## The sample, and why
+
+The free Groq tier allows about 200,000 tokens a day for gpt-oss-120b, and each question
+costs about 2,300 (the schema is long). The whole split would take three weeks, so the
+hosted model answers a **stratified sample of 150 questions**: every mix of category,
+difficulty and seen or unseen template keeps its share, and every such group has at least
+one question. The sample is fixed by a seed, so it is the same on every machine and every
+day. Every other system is scored on the sample as well, so the "On the sample" column
+compares like with like; the full split gives the tighter numbers for the local systems.
+
+Running out of tokens is expected: the run stops cleanly, says so, and carries on where it
+stopped when you run it again the next day.
+
+## Reading the numbers
+
+- **Execution accuracy, with a range.** "93.1% (91.9% to 94.2%)" means 93.1% were right,
+  and the true rate is very likely (95%) in that range: a Wilson score interval. On 150
+  questions the range is wide (about ±5 points); on 2,016 it is narrow (about ±1.5).
+- **Head to head.** For two systems, the questions both answered are split four ways: both
+  right, only the first, only the second, both wrong. Only the questions one system got
+  right and the other wrong say which is better; the McNemar test (exact) gives the chance
+  of a split that lopsided if the two were equally good. Below 0.05: a real difference.
+- **Slices.** The same accuracy by category (results, pace, pit stops...), by difficulty
+  and for the three templates never seen in training: where a model generalises, and where
+  it only learned the patterns it was shown.
+- **Latency.** What one user waits for one question. On the GPU, 32 questions run one at a
+  time and are timed; the rest run in batches, which is faster per question but not what a
+  user feels. For the hosted model, every request is timed (network included; waiting for a
+  rate limit is not).
+- **Cost per 1,000 questions, at list price.** Everything here ran free (Kaggle, Groq's free
+  tier), so the costs are what the same work would cost on paid infrastructure: GPU time at
+  Google Cloud's on-demand T4 price for the local systems, tokens at Groq's list price for
+  the hosted one. The prices and where they came from are in `configs/compare.toml`.
+
+## Where each fails
+
+Every wrong answer gets one class, by the first thing that went wrong, so the table reads
+as a funnel:
+
+1. **No SQL in the reply**, or **refused before running**: not one read-only SELECT on the
+   Pit Wall tables (the same safety check `ask_sql` will use).
+2. **The database refused it**: unknown column, unknown table, syntax, GROUP BY, types,
+   timeout, too many rows.
+3. **It ran, but the rows are wrong**: a different number of columns, no rows, a different
+   number of rows, or the same shape with different values. For these, a comparison of the
+   answer's structure with the gold query (tables, filters, aggregation, grouping, ordering)
+   says where they part.
+
+The report shows each system's most common failures with the question, the gold SQL, the
+system's SQL and the database's message.
+
+## Running it
+
+**1. The GPU systems, on Kaggle** (about 2.5 hours, free). Open
+[notebooks/kaggle-compare.ipynb](../notebooks/kaggle-compare.ipynb) on Kaggle with the
+same secrets as the training notebook (`HF_TOKEN` with write access, `GITHUB_TOKEN`) and
+*Save & Run All*. Each system's answers go to your adapter's Hub repo (`eval/test/`) as soon
+as it finishes; if the session stops, run it again and it carries on.
+
+**2. The hosted system, on your laptop** (a few days of the free tier). `GROQ_API_KEY` in
+`.env`, then:
+
+```bash
+uv run poe compare predict --system gpt-oss-120b    # again each day until it says done
+```
+
+It shares the Groq quota with the agent: the agent's requests and the comparison's count
+against the same daily limit.
+
+**3. The report, on your laptop.** `HF_TOKEN` and `DATABASE_URL` (the read-only login) in
+`.env`, and the train extra for the Hub client (`uv sync --extra train`), then:
+
+```bash
+uv run poe compare fetch      # the GPU systems' answers from the Hub
+uv run poe compare report     # runs every query on the database, writes results/test/
+```
+
+Commit `results/test/` (the answers, the outcomes, `report.json` and `README.md`).
+
+**4. Publish.** The results and a comparison section in the model card go to the Hub:
+
+```bash
+uv run poe compare publish            # stays private
+uv run poe compare publish --public   # and makes the adapter's repo public
+```
+
+Then tag the commit with the results as release R3.
+
+## What it does not show
+
+- **One database, one schema.** The fine-tuned model knows this schema; on another it
+  would need training again. The prompted models need only a new prompt.
+- **Template questions.** The questions come from templates with real data, phrased several
+  ways. People ask messier questions; the unseen-template slice is the nearest measure of
+  how well a model copes with something new.
+- **A sample for the hosted model.** Its accuracy has a wider range; read it with the range.

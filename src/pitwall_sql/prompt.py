@@ -1,14 +1,18 @@
 """The text-to-SQL prompt: one definition for training, evaluation and serving.
 
 A fine-tuned model only works with the prompt it was trained on, so the messages are
-built here and nowhere else: the trainer (PW-24), the evaluation (PW-25) and the ask_sql
+built here and nowhere else: the trainer (PW-24), the comparison (PW-25) and the ask_sql
 tool (PW-26) all call :func:`messages`, and the version is recorded with every trained
 model. Change the wording and :data:`PROMPT_VERSION` must change with it.
+
+A prompted baseline may add worked examples (few-shot): question and SQL pairs between the
+system message and the question. With none, the messages are exactly the trained ones.
 """
 
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
 
 from pitwall_sql.schema import SCHEMA
 
@@ -35,10 +39,19 @@ _FENCE = re.compile(r"```(?:[a-zA-Z]+)?\s*\n?(.*?)```", re.DOTALL)
 _LABEL = re.compile(r"^\s*(?:sql|query|answer)\s*:\s*", re.IGNORECASE)
 
 
-def messages(question: str) -> list[Message]:
-    """The chat messages that ask for the SQL of ``question``."""
+def messages(question: str, examples: Sequence[tuple[str, str]] = ()) -> list[Message]:
+    """The chat messages that ask for the SQL of ``question``, after any worked ``examples``.
+
+    Each example is a ``(question, sql)`` pair, shown as a user turn and the assistant's
+    answer, so the model sees the exact form of reply wanted.
+    """
+    shots: list[Message] = []
+    for shot_question, shot_sql in examples:
+        shots.append({"role": "user", "content": shot_question.strip()})
+        shots.append({"role": "assistant", "content": shot_sql.strip()})
     return [
         {"role": "system", "content": SYSTEM_PROMPT},
+        *shots,
         {"role": "user", "content": question.strip()},
     ]
 

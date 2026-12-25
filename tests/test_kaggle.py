@@ -11,16 +11,19 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-NOTEBOOK = ROOT / "notebooks" / "kaggle-train.ipynb"
+NOTEBOOKS = [ROOT / "notebooks" / "kaggle-train.ipynb", ROOT / "notebooks" / "kaggle-compare.ipynb"]
+NOTEBOOK = NOTEBOOKS[0]
+each_notebook = pytest.mark.parametrize("notebook_path", NOTEBOOKS, ids=lambda p: p.stem)
 
 
-def _code() -> list[str]:
-    notebook = json.loads(NOTEBOOK.read_text(encoding="utf-8"))
+def _code(path: Path = NOTEBOOK) -> list[str]:
+    notebook = json.loads(path.read_text(encoding="utf-8"))
     return ["".join(cell["source"]) for cell in notebook["cells"] if cell["cell_type"] == "code"]
 
 
-def test_the_notebook_is_valid_and_saved_without_outputs() -> None:
-    notebook = json.loads(NOTEBOOK.read_text(encoding="utf-8"))
+@each_notebook
+def test_the_notebook_is_valid_and_saved_without_outputs(notebook_path: Path) -> None:
+    notebook = json.loads(notebook_path.read_text(encoding="utf-8"))
 
     assert notebook["nbformat"] == 4
     for cell in notebook["cells"]:
@@ -30,8 +33,9 @@ def test_the_notebook_is_valid_and_saved_without_outputs() -> None:
             assert cell["execution_count"] is None
 
 
-def test_the_notebook_runs_the_current_release_and_an_existing_configuration() -> None:
-    settings = _code()[0]
+@each_notebook
+def test_the_notebook_runs_the_current_release_and_an_existing_configuration(notebook_path: Path) -> None:
+    settings = _code(notebook_path)[0]
     values: dict[str, str] = {
         node.targets[0].id: str(node.value.value)
         for node in ast.parse(settings).body
@@ -46,8 +50,9 @@ def test_the_notebook_runs_the_current_release_and_an_existing_configuration() -
     assert not values["WORKDIR"].startswith("/kaggle/working")
 
 
-def test_the_notebook_never_puts_a_token_in_a_url_or_the_output() -> None:
-    code = "\n".join(_code())
+@each_notebook
+def test_the_notebook_never_puts_a_token_in_a_url_or_the_output(notebook_path: Path) -> None:
+    code = "\n".join(_code(notebook_path))
 
     assert "@github.com" not in code
     assert "print(github_token" not in code
@@ -70,3 +75,18 @@ def test_the_kaggle_requirements_match_the_lockfile() -> None:
         assert pinned in pins
     for left_out in ("\ntorch==", "nvidia-", "triton"):
         assert left_out not in pins
+
+
+def test_the_comparison_notebook_runs_systems_that_exist_and_need_the_gpu() -> None:
+    from pitwall_sql.compare.config import load
+
+    settings = _code(NOTEBOOKS[1])[0]
+    namespace: dict[str, object] = {}
+    exec(settings, namespace)  # noqa: S102 - the notebook's own constants
+    config = load(ROOT / str(namespace["CONFIG"]))
+    systems = namespace["SYSTEMS"]
+
+    assert isinstance(systems, list)
+    assert [config.system(name).kind for name in systems] == ["local"] * len(systems)
+    assert {s.name for s in config.systems if s.kind == "local"} == set(systems)
+    assert '"upload", "--system", system' in "\n".join(_code(NOTEBOOKS[1]))
