@@ -1,0 +1,82 @@
+# Pit Wall text-to-SQL: the fine-tuned model against prompted baselines (PW-25).
+#
+# Every system answers the same questions with the same instructions and schema
+# (pitwall_sql.prompt). The local systems run on a Kaggle T4 over the whole test split; the
+# hosted one runs on a fixed, stratified sample, because the free Groq tier allows about
+# 200,000 tokens a day and each question costs about 2,300. The fine-tuned model is scored
+# on that sample too, so that row compares like with like. See docs/comparison.md.
+#
+#     python -m pitwall_sql.compare predict --system finetuned      # on the GPU
+#     python -m pitwall_sql.compare predict --system gpt-oss-120b   # anywhere, GROQ_API_KEY
+#     python -m pitwall_sql.compare report                          # DATABASE_URL, read-only
+
+[comparison]
+split = "test"
+test_sha256 = "ebc14b88c6b8d7d14220649047ca226c44a6efcaedf3e09820ecd916f1af260b"
+results = "results"
+
+[comparison.sample]
+size = 150
+seed = 42
+
+[comparison.few_shot]
+# Worked examples for the prompted systems that use them: taken from the train split, one
+# per category in this order, so they never overlap the test races.
+count = 3
+categories = ["results", "pace", "pit_stops"]
+
+[comparison.latency]
+# Questions timed one at a time on each local system, for serving latency; the rest run in
+# batches, which is faster per question but not what one user waits for.
+questions = 32
+
+[prices]
+# List-price equivalents, to compare like with like. Everything here ran on free tiers.
+gpu_t4_per_hour = 0.35
+gpu_source = "Google Cloud on-demand NVIDIA T4, cloud.google.com/products/compute/gpus-pricing (checked 2026-12-25)"
+
+[[systems]]
+name = "finetuned"
+label = "Qwen2.5-Coder-1.5B + QLoRA adapter (PW-24)"
+kind = "local"
+model = "Qwen/Qwen2.5-Coder-1.5B-Instruct"
+revision = "e3b23484d3a9a85090a66068cd8396cc015c3637"
+adapter = "pitwall-sql-qwen2.5-coder-1.5b-qlora"   # in your Hugging Face account
+few_shot = false
+batch_size = 8
+max_new_tokens = 320
+
+[[systems]]
+name = "base-1.5b"
+label = "Qwen2.5-Coder-1.5B, prompted (no adapter)"
+kind = "local"
+model = "Qwen/Qwen2.5-Coder-1.5B-Instruct"
+revision = "e3b23484d3a9a85090a66068cd8396cc015c3637"
+few_shot = false
+batch_size = 8
+max_new_tokens = 320
+
+[[systems]]
+name = "base-7b"
+label = "Qwen2.5-Coder-7B, prompted with 3 examples"
+kind = "local"
+model = "Qwen/Qwen2.5-Coder-7B-Instruct"
+# No revision: resolved to the Hub's current commit when the run starts, and recorded.
+few_shot = true
+batch_size = 4
+max_new_tokens = 320
+
+[[systems]]
+name = "gpt-oss-120b"
+label = "gpt-oss-120b on Groq, prompted with 3 examples"
+kind = "api"
+model = "openai/gpt-oss-120b"
+base_url = "https://api.groq.com/openai/v1"
+api_key_env = "GROQ_API_KEY"
+few_shot = true
+sample_only = true
+max_new_tokens = 1024                  # a reasoning model: room to think, then the SQL
+options = { reasoning_effort = "low" }
+price_input_per_million = 0.15
+price_output_per_million = 0.60
+price_source = "Groq list price for openai/gpt-oss-120b (checked 2026-12-25)"

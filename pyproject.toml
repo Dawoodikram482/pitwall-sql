@@ -1,6 +1,6 @@
 [project]
 name = "pitwall-sql"
-version = "0.2.1"
+version = "0.3.0"
 description = "Pit Wall text-to-SQL: an execution-validated dataset and a QLoRA fine-tuned model for F1 questions"
 readme = "README.md"
 license = "MIT"
@@ -10,6 +10,7 @@ keywords = ["formula-1", "f1", "text-to-sql", "llm", "fine-tuning", "qlora", "da
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.143.0",
+    "httpx>=0.28",
     "psycopg[binary]>=3.3",
     "pydantic>=2.12",
     "sqlglot>=27",
@@ -59,6 +60,7 @@ build-dataset = { cmd = "python -m pitwall_sql.dataset.build", help = "Rebuild d
 train = { cmd = "python -m pitwall_sql.train", help = "Fine-tune: poe train --config configs/<run>.toml (needs uv sync --extra train and a GPU)", envfile = ".env" }
 smoke = { cmd = "pytest -m train --no-cov", help = "Train a tiny model end to end on CPU (needs uv sync --extra train)" }
 evaluate = { cmd = "python -m pitwall_sql.evaluate", help = "Score a predictions file: poe evaluate <file> [--split test]", envfile = ".env" }
+compare = { cmd = "python -m pitwall_sql.compare", help = "The PW-25 comparison: poe compare sample|predict|upload|fetch|report|publish", envfile = ".env" }
 pin-data = { cmd = "python tools/pin_data.py", help = "Write the current data fingerprints into configs/*.toml (--check to verify)" }
 kaggle-requirements = { cmd = "python tools/kaggle_requirements.py", help = "Regenerate requirements/kaggle.txt from uv.lock (--check to verify)" }
 format = { sequence = [{ cmd = "ruff check --fix ." }, { cmd = "ruff format ." }], help = "Fix lint issues and format the code" }
@@ -150,7 +152,7 @@ xfail_strict = true
 source = ["pitwall_sql"]
 branch = true
 # Need torch: covered by the CPU smoke test (poe smoke), which CI runs in its own job.
-omit = ["*/pitwall_sql/train/hf.py", "*/pitwall_sql/train/__main__.py"]
+omit = ["*/pitwall_sql/train/hf.py", "*/pitwall_sql/train/__main__.py", "*/pitwall_sql/compare/local.py"]
 
 [tool.coverage.report]
 fail_under = 80

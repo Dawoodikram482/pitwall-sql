@@ -16,7 +16,7 @@ evaluation that compares it with a prompted baseline.
 | --- | --- | --- |
 | PW-23 | Execution-validated text-to-SQL dataset with splits and a dataset card | Done (0.1.0) |
 | PW-24 | QLoRA fine-tune on Kaggle with config-pinned runs | Done (0.2.0) |
-| PW-25 | Execution accuracy against a prompted baseline; publish to Hugging Face Hub | Next |
+| PW-25 | Execution accuracy against prompted baselines; publish to Hugging Face Hub | Code done (0.3.0); results after the runs |
 
 ## The dataset
 
@@ -108,6 +108,43 @@ python -m pitwall_sql.train --config configs/qwen2.5-coder-1.5b-qlora.toml
 | `pitwall_sql.train.hub` | Hub repo, resumable checkpoints, the final upload |
 | `pitwall_sql.train.manifest`, `.card` | The run record and the model card |
 | `pitwall_sql.evaluate` | Validity, exact match and execution accuracy, by category and difficulty |
+
+## Fine-tuned against prompted (PW-25)
+
+Is the 1.5B fine-tune worth it compared with prompting a model? Four systems answer the
+held-out test questions with the same instructions and schema, and every answer runs on
+the same database: the fine-tuned model, the same base without the adapter (what the
+adapter bought), Qwen2.5-Coder-7B with three worked examples, and gpt-oss-120b on Groq.
+
+```bash
+python -m pitwall_sql.compare predict --system finetuned   # Kaggle: notebooks/kaggle-compare.ipynb
+uv run poe compare predict --system gpt-oss-120b           # laptop: GROQ_API_KEY, resumable over days
+uv run poe compare fetch && uv run poe compare report      # DATABASE_URL: writes results/test/
+uv run poe compare publish                                 # results and model-card section to the Hub
+```
+
+- **Fair.** One prompt (`pitwall_sql.prompt`), greedy decoding, 4-bit on the same T4 for
+  the local systems, one judge, every model pinned to a commit in `run.json`.
+- **Honest about the free tier.** The hosted model answers a fixed stratified sample of
+  150 (200,000 tokens a day); everyone is scored on that sample too.
+- **Says how sure it is.** 95% Wilson intervals, head-to-head tables with an exact
+  McNemar test, slices by category, difficulty and unseen template.
+- **Explains the misses.** Every wrong answer is classed by the first thing that went
+  wrong (no SQL, refused, a database error, wrong rows), with examples.
+- **Latency and cost.** One question on its own (p50 and p95), and the cost of a thousand
+  at list price (T4 time or tokens), though every run here was free.
+
+The method: [docs/comparison.md](docs/comparison.md). The results:
+[results/test/README.md](results/test/README.md) (after the runs). Why it is built this
+way: [ADR 5](docs/adr/0005-comparison-design.md).
+
+| Module | What it does |
+| --- | --- |
+| `pitwall_sql.compare.config` | `configs/compare.toml`: the split, the sample, the systems, prices |
+| `pitwall_sql.compare.sample` | The stratified sample and the worked examples |
+| `pitwall_sql.compare.predict` | Run one system, resumably; `local` (GPU) and `api` (Groq) |
+| `pitwall_sql.compare.report`, `.analyse` | Scoring, statistics, the error funnel, the results page |
+| `pitwall_sql.compare.publish` | Answers and results to the Hub, the model-card section |
 
 ## Quickstart
 

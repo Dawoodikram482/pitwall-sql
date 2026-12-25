@@ -4,7 +4,7 @@ A run refuses data whose fingerprint differs from its config, so a rebuilt datas
 takes effect once the configs are updated on purpose:
 
     uv run poe build-dataset   # rebuild data/
-    uv run poe pin-data        # update train_sha256 and validation_sha256 in configs/*.toml
+    uv run poe pin-data        # update the fingerprints in configs/*.toml
     git add data configs       # commit them together
 
 ``--check`` reports configs that are out of date without changing them.
@@ -15,30 +15,37 @@ from __future__ import annotations
 import argparse
 import re
 import sys
+import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
+from pitwall_sql.compare.config import load as load_comparison  # noqa: E402
 from pitwall_sql.dataset.files import fingerprint  # noqa: E402
 from pitwall_sql.train.config import load  # noqa: E402
 
 KEYS = {"train_sha256": "train.jsonl", "validation_sha256": "validation.jsonl"}
 
 
+def expected(path: Path, root: Path | None = None) -> dict[str, str]:
+    """The fingerprint each key of a config should have: a training run or the comparison."""
+    base = root or ROOT
+    with path.open("rb") as file:
+        is_comparison = "comparison" in tomllib.load(file)
+    if is_comparison:
+        comparison = load_comparison(path).comparison
+        return {f"{comparison.split}_sha256": fingerprint(base / "data" / f"{comparison.split}.jsonl")}
+    config = load(path)
+    return {key: fingerprint(base / config.data.dir / file) for key, file in KEYS.items()}
+
+
 def pin(path: Path, root: Path | None = None) -> bool:
     """Bring one config's fingerprints up to date; True if it changed."""
-    config = load(path)
-    data = (root or ROOT) / config.data.dir
     text = path.read_text(encoding="utf-8")
     updated = text
-    for key, file in KEYS.items():
-        updated = re.sub(
-            rf'^({key}\s*=\s*)"[0-9a-f]{{64}}"',
-            rf'\g<1>"{fingerprint(data / file)}"',
-            updated,
-            flags=re.MULTILINE,
-        )
+    for key, value in expected(path, root).items():
+        updated = re.sub(rf'^({key}\s*=\s*)"[0-9a-f]{{64}}"', rf'\g<1>"{value}"', updated, flags=re.MULTILINE)
     if updated == text:
         return False
     path.write_text(updated, encoding="utf-8", newline="\n")
@@ -47,12 +54,8 @@ def pin(path: Path, root: Path | None = None) -> bool:
 
 def stale(path: Path, root: Path | None = None) -> bool:
     """True if a config's fingerprints do not match the data."""
-    config = load(path)
-    data = (root or ROOT) / config.data.dir
-    return (config.data.train_sha256, config.data.validation_sha256) != (
-        fingerprint(data / KEYS["train_sha256"]),
-        fingerprint(data / KEYS["validation_sha256"]),
-    )
+    text = path.read_text(encoding="utf-8")
+    return any(f'{key} = "{value}"' not in text for key, value in expected(path, root).items())
 
 
 def main(argv: list[str] | None = None) -> int:

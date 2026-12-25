@@ -53,3 +53,22 @@ def test_main_checks_then_pins(
     assert pin_data.main([str(copy)]) == 0
     assert "updated" in capsys.readouterr().out
     assert pin_data.main(["--check"]) == 0
+
+
+def test_the_comparison_config_is_pinned_to_its_split(tmp_path: Path) -> None:
+    from pitwall_sql.compare.config import load as load_comparison
+
+    source = ROOT / "configs" / "compare.toml"
+    (tmp_path / "configs").mkdir()
+    shutil.copytree(ROOT / "data", tmp_path / "data")
+    config = tmp_path / "configs" / "compare.toml"
+    old = load_comparison(source).comparison.test_sha256
+    assert old is not None
+    config.write_text(source.read_text(encoding="utf-8").replace(old, "0" * 64), encoding="utf-8")
+
+    assert pin_data.stale(config, tmp_path)
+    assert pin_data.pin(config, tmp_path) is True
+    assert (
+        load_comparison(config).comparison.test_sha256 == fingerprint(tmp_path / "data" / "test.jsonl") == old
+    )
+    assert not pin_data.stale(config, tmp_path)
