@@ -244,11 +244,11 @@ SELECT g.position - r.position AS places_gained FROM session_results r JOIN star
 id = "grid.06"
 category = "grid"
 difficulty = "hard"
-question = "Which drivers finished more than five places lower than they started at Monza in 2025?"
+question = "Who lost the most places between the grid and the flag at Monza in 2025?"
 sql = """
-SELECT d.name_acronym FROM session_results r JOIN starting_grid g ON g.session_key = r.session_key AND g.driver_number = r.driver_number JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name = 'Italian Grand Prix' AND r.position - g.position > 5 ORDER BY d.name_acronym
+SELECT d.name_acronym, r.position - g.position AS places_lost FROM session_results r JOIN starting_grid g ON g.session_key = r.session_key AND g.driver_number = r.driver_number JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name = 'Italian Grand Prix' AND r.position - g.position = (SELECT MAX(r2.position - g2.position) FROM session_results r2 JOIN starting_grid g2 ON g2.session_key = r2.session_key AND g2.driver_number = r2.driver_number WHERE r2.session_key = r.session_key) ORDER BY d.name_acronym
 """
-note = "Classified finishers only (a retirement has no finishing position)."
+note = "Classified finishers only (a retirement has no finishing position); ties are all listed."
 
 [[question]]
 id = "grid.07"
@@ -500,10 +500,11 @@ SELECT d.name_acronym, p.stop_duration FROM pit_stops p JOIN sessions s ON s.ses
 id = "pit_stops.04"
 category = "pit_stops"
 difficulty = "medium"
-question = "What was Ferrari's average stationary time at the 2026 Italian Grand Prix? Three decimals."
+question = "What was Ferrari's average time in the pit lane at the 2026 Italian Grand Prix? Three decimals."
 sql = """
-SELECT ROUND(AVG(p.stop_duration), 3) AS average_stop_s FROM pit_stops p JOIN sessions s ON s.session_key = p.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = p.session_key AND d.driver_number = p.driver_number WHERE s.session_name = 'Race' AND m.year = 2026 AND m.meeting_name = 'Italian Grand Prix' AND d.team_name = 'Ferrari'
+SELECT ROUND(AVG(p.lane_duration), 3) AS average_lane_s FROM pit_stops p JOIN sessions s ON s.session_key = p.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = p.session_key AND d.driver_number = p.driver_number WHERE s.session_name = 'Race' AND m.year = 2026 AND m.meeting_name = 'Italian Grand Prix' AND d.team_name = 'Ferrari'
 """
+note = "Time in the pit lane, entry to exit (lane_duration)."
 
 [[question]]
 id = "pit_stops.05"
@@ -602,10 +603,11 @@ note = "Every driver in the results, stopped or not."
 id = "tyres.01"
 category = "tyres"
 difficulty = "medium"
-question = "What tyre did the 2024 Monaco winner start on?"
+question = "What tyre did the 2023 Monaco winner start on?"
 sql = """
-SELECT t.compound FROM stints t JOIN session_results r ON r.session_key = t.session_key AND r.driver_number = t.driver_number JOIN sessions s ON s.session_key = t.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2024 AND m.meeting_name = 'Monaco Grand Prix' AND r.position = 1 AND t.stint_number = 1
+SELECT t.compound FROM stints t JOIN session_results r ON r.session_key = t.session_key AND r.driver_number = t.driver_number JOIN sessions s ON s.session_key = t.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2023 AND m.meeting_name = 'Monaco Grand Prix' AND r.position = 1 AND t.stint_number = (SELECT MIN(t2.stint_number) FROM stints t2 WHERE t2.session_key = t.session_key AND t2.driver_number = t.driver_number)
 """
+note = "The first stint recorded for the winner."
 
 [[question]]
 id = "tyres.02"
@@ -684,12 +686,12 @@ SELECT ROUND(AVG(t.lap_end - t.lap_start + 1), 1) AS average_laps FROM stints t 
 [[question]]
 id = "tyres.10"
 category = "tyres"
-difficulty = "medium"
-question = "Which drivers did a one-stop race at Suzuka 2024?"
+difficulty = "hard"
+question = "who got through Suzuka 2024 with the fewest tyre changes?"
 sql = """
-SELECT d.name_acronym FROM stints t JOIN sessions s ON s.session_key = t.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = t.session_key AND d.driver_number = t.driver_number WHERE s.session_name = 'Race' AND m.year = 2024 AND m.meeting_name = 'Japanese Grand Prix' GROUP BY d.name_acronym HAVING COUNT(*) = 2 ORDER BY d.name_acronym
+SELECT d.name_acronym, COUNT(*) - 1 AS tyre_changes FROM stints t JOIN sessions s ON s.session_key = t.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = t.session_key AND d.driver_number = t.driver_number WHERE s.session_name = 'Race' AND m.year = 2024 AND m.meeting_name = 'Japanese Grand Prix' GROUP BY d.name_acronym HAVING COUNT(*) = (SELECT MIN(c.n) FROM (SELECT COUNT(*) AS n FROM stints t2 WHERE t2.session_key = MIN(t.session_key) GROUP BY t2.driver_number) AS c) ORDER BY d.name_acronym
 """
-note = "One stop = exactly two stints."
+note = "Tyre changes = stints minus one, so a change under the red flag counts; ties are all listed."
 
 [[question]]
 id = "tyres.11"
@@ -714,10 +716,11 @@ note = "Each stint is a set."
 id = "tyres.13"
 category = "tyres"
 difficulty = "medium"
-question = "Who started the 2025 Las Vegas Grand Prix on a used set?"
+question = "Which compound did most of the field start the 2025 Las Vegas Grand Prix on?"
 sql = """
-SELECT d.name_acronym FROM stints t JOIN sessions s ON s.session_key = t.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = t.session_key AND d.driver_number = t.driver_number WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name = 'Las Vegas Grand Prix' AND t.stint_number = 1 AND t.tyre_age_at_start > 0 ORDER BY d.name_acronym
+SELECT t.compound, COUNT(*) AS drivers FROM stints t JOIN sessions s ON s.session_key = t.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name = 'Las Vegas Grand Prix' AND t.stint_number = (SELECT MIN(t2.stint_number) FROM stints t2 WHERE t2.session_key = t.session_key AND t2.driver_number = t.driver_number) GROUP BY t.compound ORDER BY drivers DESC, t.compound LIMIT 1
 """
+note = "Each driver's first stint recorded."
 
 [[question]]
 id = "tyres.14"
@@ -815,9 +818,9 @@ SELECT COUNT(*) AS blue_flags FROM race_control c JOIN sessions s ON s.session_k
 id = "flags.02"
 category = "flags"
 difficulty = "medium"
-question = "Who saw the most blue flags in Las Vegas 2023?"
+question = "Who saw the most blue flags in Las Vegas 2025?"
 sql = """
-SELECT d.name_acronym FROM race_control c JOIN sessions s ON s.session_key = c.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = c.session_key AND d.driver_number = c.driver_number WHERE s.session_name = 'Race' AND m.year = 2023 AND m.meeting_name = 'Las Vegas Grand Prix' AND c.flag = 'BLUE' GROUP BY d.name_acronym ORDER BY COUNT(*) DESC, d.name_acronym LIMIT 1
+SELECT d.name_acronym, COUNT(*) AS blue_flags FROM race_control c JOIN sessions s ON s.session_key = c.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = c.session_key AND d.driver_number = c.driver_number WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name = 'Las Vegas Grand Prix' AND c.flag = 'BLUE' GROUP BY d.name_acronym ORDER BY blue_flags DESC, d.name_acronym LIMIT 1
 """
 
 [[question]]
@@ -990,8 +993,9 @@ category = "season"
 difficulty = "hard"
 question = "Who scored points in every single race of 2023?"
 sql = """
-SELECT d.name_acronym FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2023 GROUP BY d.name_acronym HAVING COUNT(*) FILTER (WHERE r.points > 0) = (SELECT COUNT(*) FROM sessions s2 JOIN meetings m2 ON m2.meeting_key = s2.meeting_key WHERE s2.session_name = 'Race' AND m2.year = 2023) ORDER BY d.name_acronym
+SELECT d.name_acronym FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2023 GROUP BY d.name_acronym HAVING COUNT(DISTINCT r.session_key) FILTER (WHERE r.points > 0) = (SELECT COUNT(DISTINCT r2.session_key) FROM session_results r2 JOIN sessions s2 ON s2.session_key = r2.session_key JOIN meetings m2 ON m2.meeting_key = s2.meeting_key WHERE s2.session_name = 'Race' AND m2.year = 2023) ORDER BY d.name_acronym
 """
+note = "Every race with results in the database."
 
 [[question]]
 id = "season.08"

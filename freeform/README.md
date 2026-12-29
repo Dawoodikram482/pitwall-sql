@@ -52,6 +52,11 @@ race the model saw in training.
 - **Frozen before any model answered.** The set was written and checked before any system's
   answers existed, so it is not tuned to make one look good. A change after the runs
   belongs in the CHANGELOG, with the reason.
+- **Checked on the full data once, then fixed.** The first `verify` on the full database
+  found seven gold queries with no usable answer there (a race where nobody lost more than
+  five places, stationary times missing for one race, a first stint missing after a lap-one
+  red flag, and so on). Those seven were rewritten to ask something the data can answer,
+  still before any model had answered.
 
 ## How it is judged
 
