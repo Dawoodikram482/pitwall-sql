@@ -6,7 +6,8 @@ import pytest
 from pitwall_sql import execute
 from pitwall_sql.compare import predict, records, report, sample
 from pitwall_sql.compare.report import Scored
-from pitwall_sql.dataset.files import load
+from pitwall_sql.dataset.files import Example, load
+from pitwall_sql.evaluate import Prediction
 from tests.compare.helpers import config, dataset, row
 
 ANSWERS = {f"SELECT {n} AS answer": [[n]] for n in range(20)}
@@ -126,8 +127,13 @@ def test_the_comparison_end_to_end(setup: tuple[Path, Path]) -> None:
     assert built.head_to_head[1].questions == 4
     assert built.drift == 9, "the toy dataset stores no real digests"
 
+    assert tuned.columns_accuracy is not None
+    assert tuned.columns_accuracy.correct == tuned.accuracy.correct, "every strict answer is right on columns"
+    assert tuned.strict_accuracy is None
+
     page = (results / "README.md").read_text(encoding="utf-8")
     assert "## Headline" in page
+    assert "On the columns" in page
     assert "(incomplete)" in page
     assert "Database: unknown column" in page
     assert "-- finetuned\nselect bogus from laps" in page
@@ -167,6 +173,17 @@ def test_scoring_on_a_real_database(conn: object) -> None:
     scored = report.score_system([example], answers, {"q001": run(gold)}, run)
 
     assert (scored[0].correct, scored[0].ordered, scored[0].exact) == (True, False, False)
+
+
+def test_a_strict_split_also_scores_the_columns() -> None:
+    """A strictly judged answer with an extra column is wrong, but right on the columns."""
+    example = Example.model_validate(row(0))
+    gold = {example.id: execute.Result(columns=["answer"], rows=[[7]])}
+    wide = execute.Result(columns=["driver", "answer"], rows=[["VER", 7]])
+    answer = {example.id: Prediction(id=example.id, output="SELECT 1 FROM laps", sql="SELECT 1 FROM laps")}
+    (scored,) = report.score_system([example], answer, gold, lambda _: wide)
+    assert (scored.correct, scored.strict, scored.columns) == (False, False, True)
+    assert scored.kind == "wrong_columns", "strictly, the extra column is the failure"
 
 
 def test_the_column_judge() -> None:

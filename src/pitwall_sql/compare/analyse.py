@@ -76,15 +76,21 @@ def diagnose(
     error: str | None,
     expected: Result,
     actual: Result | None,
+    extra_columns_allowed: bool = False,
 ) -> Diagnosis:
-    """The class of a wrong answer (call it only for answers that were not correct)."""
+    """The class of a wrong answer (call it only for answers that were not correct).
+
+    With ``extra_columns_allowed`` (the column judge), an answer with more columns than the
+    gold one is not wrong for that, so it is classed by its rows and values instead.
+    """
     if not sql.strip():
         return Diagnosis("no_sql")
     if not valid:
         return Diagnosis("not_select")
     if actual is None:
         return Diagnosis(database_error(error or ""))
-    if len(actual.columns) != len(expected.columns):
+    too_few = len(actual.columns) < len(expected.columns)
+    if too_few or (len(actual.columns) > len(expected.columns) and not extra_columns_allowed):
         return Diagnosis("wrong_columns", structure(sql, gold_sql))
     if not actual.rows and expected.rows:
         return Diagnosis("empty", structure(sql, gold_sql))
