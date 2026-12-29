@@ -991,11 +991,11 @@ SELECT COUNT(*) AS poles FROM starting_grid g JOIN sessions s ON s.session_key =
 id = "season.07"
 category = "season"
 difficulty = "hard"
-question = "Who scored points in every single race of 2023?"
+question = "Who scored points in the most races of 2023?"
 sql = """
-SELECT d.name_acronym FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2023 GROUP BY d.name_acronym HAVING COUNT(DISTINCT r.session_key) FILTER (WHERE r.points > 0) = (SELECT COUNT(DISTINCT r2.session_key) FROM session_results r2 JOIN sessions s2 ON s2.session_key = r2.session_key JOIN meetings m2 ON m2.meeting_key = s2.meeting_key WHERE s2.session_name = 'Race' AND m2.year = 2023) ORDER BY d.name_acronym
+SELECT d.name_acronym, COUNT(DISTINCT r.session_key) AS races_in_points FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2023 AND r.points > 0 GROUP BY d.name_acronym HAVING COUNT(DISTINCT r.session_key) = (SELECT MAX(c.n) FROM (SELECT COUNT(DISTINCT r2.session_key) AS n FROM session_results r2 JOIN sessions s2 ON s2.session_key = r2.session_key JOIN meetings m2 ON m2.meeting_key = s2.meeting_key JOIN session_drivers d2 ON d2.session_key = r2.session_key AND d2.driver_number = r2.driver_number WHERE s2.session_name = 'Race' AND m2.year = 2023 AND r2.points > 0 GROUP BY d2.name_acronym) AS c) ORDER BY d.name_acronym
 """
-note = "Every race with results in the database."
+note = "Grands Prix only (not sprints); ties are all listed."
 
 [[question]]
 id = "season.08"
