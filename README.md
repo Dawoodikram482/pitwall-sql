@@ -111,17 +111,25 @@ python -m pitwall_sql.train --config configs/qwen2.5-coder-1.5b-qlora.toml
 
 ## Fine-tuned against prompted (PW-25)
 
-Is the 1.5B fine-tune worth it compared with prompting a model? Four systems answer the
-held-out test questions with the same instructions and schema, and every answer runs on
-the same database: the fine-tuned model, the same base without the adapter (what the
-adapter bought), Qwen2.5-Coder-7B with three worked examples, and gpt-oss-120b on Groq.
+Is the 1.5B fine-tune worth it compared with prompting a model? Four systems answer two
+question sets with the same instructions and schema, and every answer runs on the same
+database. The sets are the 2,016 held-out template questions (in-domain) and 120 questions
+written by hand ([freeform/](freeform/README.md)), the better guide to real use. The four
+systems are the fine-tuned model, the same base without the adapter (what the adapter
+bought), Qwen2.5-Coder-7B with three worked examples, and gpt-oss-120b on Groq.
 
 ```bash
+uv run poe freeform verify                                 # once: the hand-written set on DATABASE_URL
 python -m pitwall_sql.compare predict --system finetuned   # Kaggle: notebooks/kaggle-compare.ipynb
-uv run poe compare predict --system gpt-oss-120b           # laptop: GROQ_API_KEY, resumable over days
 uv run poe compare fetch && uv run poe compare report      # DATABASE_URL: writes results/test/
+uv run poe compare --split freeform report                 # the hand-written set: results/freeform/
 uv run poe compare publish                                 # results and model-card section to the Hub
+uv run poe compare predict --system gpt-oss-120b           # later: GROQ_API_KEY, resumable over days
 ```
+
+The three GPU systems (the fine-tuned model and two prompted baselines, on every test
+question) run in one Kaggle session and make the comparison; the hosted model is an extra
+row that fills in over a few days of the free tier.
 
 - **Fair.** One prompt (`pitwall_sql.prompt`), greedy decoding, 4-bit on the same T4 for
   the local systems, one judge, every model pinned to a commit in `run.json`.
@@ -228,3 +236,12 @@ Copy `.env.example` to `.env` and adjust. `.env` is git-ignored.
 ## License
 
 [MIT](LICENSE)
+
+## Terms
+
+Built on [OpenF1](https://openf1.org) data, which is meant for educational, research and
+non-commercial fan use; so is this project and the model it trains. An unofficial
+project, not associated with Formula 1 or the FIA. F1, FORMULA 1 and related marks are
+trademarks of Formula One Licensing B.V. The base model,
+[Qwen2.5-Coder-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct), is
+by the Qwen team under Apache-2.0.

@@ -61,6 +61,7 @@ train = { cmd = "python -m pitwall_sql.train", help = "Fine-tune: poe train --co
 smoke = { cmd = "pytest -m train --no-cov", help = "Train a tiny model end to end on CPU (needs uv sync --extra train)" }
 evaluate = { cmd = "python -m pitwall_sql.evaluate", help = "Score a predictions file: poe evaluate <file> [--split test]", envfile = ".env" }
 compare = { cmd = "python -m pitwall_sql.compare", help = "The PW-25 comparison: poe compare sample|predict|upload|fetch|report|publish", envfile = ".env" }
+freeform = { cmd = "python -m pitwall_sql.freeform", help = "The hand-written questions: poe freeform verify (DATABASE_URL)", envfile = ".env" }
 pin-data = { cmd = "python tools/pin_data.py", help = "Write the current data fingerprints into configs/*.toml (--check to verify)" }
 kaggle-requirements = { cmd = "python tools/kaggle_requirements.py", help = "Regenerate requirements/kaggle.txt from uv.lock (--check to verify)" }
 format = { sequence = [{ cmd = "ruff check --fix ." }, { cmd = "ruff format ." }], help = "Fix lint issues and format the code" }

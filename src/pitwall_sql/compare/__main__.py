@@ -35,6 +35,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
     parser.add_argument("--data", type=Path, default=Path("data"))
     parser.add_argument("--results", type=Path, help="default: the configuration's results folder")
+    parser.add_argument(
+        "--split",
+        choices=["test", "freeform"],
+        help="default: the configuration's (test); freeform: data/freeform.jsonl",
+    )
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("sample", help="write the sample's ids to results/<split>/sample.json")
     predict_ = commands.add_parser("predict", help="answer the questions with one system")
@@ -52,10 +57,13 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     config = configuration.load(args.config)
+    if args.split:
+        config = config.for_split(args.split)
     results: Path = args.results or config.results_dir()
 
     if args.command == "sample":
-        examples = load(args.data, config.comparison.split, sha256=config.comparison.test_sha256)
+        split = config.comparison.split
+        examples = load(args.data, split, sha256=config.comparison.fingerprint(split))
         ids = sample.stratified(examples, config.comparison.sample.size, config.comparison.sample.seed)
         results.mkdir(parents=True, exist_ok=True)
         payload = {"size": len(ids), "seed": config.comparison.sample.seed, "ids": ids}

@@ -9,10 +9,13 @@
 #     python -m pitwall_sql.compare predict --system finetuned      # on the GPU
 #     python -m pitwall_sql.compare predict --system gpt-oss-120b   # anywhere, GROQ_API_KEY
 #     python -m pitwall_sql.compare report                          # DATABASE_URL, read-only
+#     python -m pitwall_sql.compare --split freeform report         # the hand-written set
 
 [comparison]
 split = "test"
 test_sha256 = "ebc14b88c6b8d7d14220649047ca226c44a6efcaedf3e09820ecd916f1af260b"
+# The hand-written set (freeform/), pinned by `python -m pitwall_sql.freeform verify`.
+freeform_sha256 = "b30ef0cede9ede1ac86abca4f9175b7759c28d828b445f533d2d7c619386788a"
 results = "results"
 
 [comparison.sample]

@@ -28,6 +28,18 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - `publish`: the results to `eval/<split>/` and a comparison section in the model card,
   replaced on every publish; the repo becomes public only with `--public`.
 - `prompt.messages` takes worked examples; with none, the messages are the trained ones.
+- The free-form set (`freeform/`): 120 questions written by hand, not from the templates,
+  about the held-out races and whole seasons, with gold SQL and a note on how each open
+  word was read. `python -m pitwall_sql.freeform verify` (`poe freeform verify`) runs every
+  gold query on the database, stores variants naming drivers by full name and by number,
+  writes `data/freeform.jsonl` and a review sheet, and pins the set's fingerprint.
+- `--split freeform` for every comparison command; the free-form set is judged on the
+  columns that answer the question (any order, extra columns allowed, a driver by code,
+  name or number), and the strict result is reported beside it.
+- The model card gets a section per set and a *Limits and terms* section (in-domain and
+  free-form accuracy, OpenF1's non-commercial terms, not affiliated with Formula 1, the base
+  model's licence); the README gets the same terms.
+- The Kaggle notebook answers both sets.
 - `docs/comparison.md` and ADR 5.
 
 ### Changed

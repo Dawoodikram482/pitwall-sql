@@ -21,7 +21,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from pitwall_sql.compare.config import load as load_comparison  # noqa: E402
 from pitwall_sql.dataset.files import fingerprint  # noqa: E402
 from pitwall_sql.train.config import load  # noqa: E402
 
@@ -34,8 +33,12 @@ def expected(path: Path, root: Path | None = None) -> dict[str, str]:
     with path.open("rb") as file:
         is_comparison = "comparison" in tomllib.load(file)
     if is_comparison:
-        comparison = load_comparison(path).comparison
-        return {f"{comparison.split}_sha256": fingerprint(base / "data" / f"{comparison.split}.jsonl")}
+        files = {"test_sha256": "test.jsonl", "freeform_sha256": "freeform.jsonl"}
+        return {
+            key: fingerprint(base / "data" / name)
+            for key, name in files.items()
+            if (base / "data" / name).exists()
+        }
     config = load(path)
     return {key: fingerprint(base / config.data.dir / file) for key, file in KEYS.items()}
 
@@ -45,7 +48,9 @@ def pin(path: Path, root: Path | None = None) -> bool:
     text = path.read_text(encoding="utf-8")
     updated = text
     for key, value in expected(path, root).items():
-        updated = re.sub(rf'^({key}\s*=\s*)"[0-9a-f]{{64}}"', rf'\g<1>"{value}"', updated, flags=re.MULTILINE)
+        updated = re.sub(
+            rf'^({key}\s*=\s*)"(?:[0-9a-f]{{64}})?"', rf'\g<1>"{value}"', updated, flags=re.MULTILINE
+        )
     if updated == text:
         return False
     path.write_text(updated, encoding="utf-8", newline="\n")

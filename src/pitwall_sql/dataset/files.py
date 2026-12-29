@@ -9,7 +9,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict
 
-type Split = Literal["train", "validation", "test"]
+type Split = Literal["train", "validation", "test", "freeform"]
 
 
 class DatasetMismatchError(RuntimeError):
@@ -28,6 +28,10 @@ class Example(BaseModel):
     difficulty: str
     unseen_template: bool
     result: dict[str, Any]
+    alternatives: tuple[str, ...] = ()
+    """Other gold queries that answer it as well (the free-form set: a driver by name or number)."""
+    note: str = ""
+    """How an open word in the question was read (the free-form set)."""
 
 
 def fingerprint(path: Path) -> str:

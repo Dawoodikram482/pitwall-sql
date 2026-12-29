@@ -160,3 +160,59 @@ def test_scoring_on_a_real_database(conn: object) -> None:
     scored = report.score_system([example], answers, {"q001": run(gold)}, run)
 
     assert (scored[0].correct, scored[0].ordered, scored[0].exact) == (True, False, False)
+
+
+def test_the_column_judge() -> None:
+    gold = execute.Result(columns=["name_acronym"], rows=[["VER"], ["NOR"]])
+    answers = report.answers_columns
+
+    assert answers(execute.Result(columns=["a"], rows=[["NOR"], ["VER"]]), gold), "any order"
+    assert answers(execute.Result(columns=["team", "a"], rows=[["RBR", "VER"], ["MCL", "NOR"]]), gold), (
+        "extra columns"
+    )
+    assert not answers(execute.Result(columns=["a"], rows=[["VER"]]), gold), "missing a row"
+    assert not answers(execute.Result(columns=["a"], rows=[["VER"], ["PIA"]]), gold)
+    pair = execute.Result(columns=["d", "p"], rows=[["VER", 25]])
+    assert answers(execute.Result(columns=["p", "x", "d"], rows=[[25, 0, "VER"]]), pair), (
+        "columns in another order"
+    )
+    assert not answers(execute.Result(columns=["d"], rows=[["VER"]]), pair), "fewer columns than the gold"
+
+
+def test_a_freeform_comparison_is_judged_on_columns(tmp_path: Path) -> None:
+    from pitwall_sql.dataset.files import write_jsonl
+
+    gold = "SELECT 1 AS answer"
+    rows = [row(n, sql=gold) for n in range(3)]
+    rows[2] = row(2, sql=gold) | {"alternatives": ["SELECT 2 AS answer"]}
+    data = tmp_path / "data"
+    write_jsonl(data / "freeform.jsonl", [r | {"id": f"freeform.q{i}"} for i, r in enumerate(rows)])
+    write_jsonl(data / "train.jsonl", [row(900), row(902, category="pace"), row(903, category="pit_stops")])
+    results = tmp_path / "results" / "freeform"
+    examples = {e.id: e for e in load(data, "freeform")}
+    records.append_predictions(
+        results / "finetuned" / records.PREDICTIONS,
+        [
+            predict._prediction(examples["freeform.q0"], "SELECT 1 AS answer"),
+            predict._prediction(examples["freeform.q1"], "SELECT 1 AS answer, 2 AS extra"),
+            predict._prediction(examples["freeform.q2"], "SELECT 2 AS answer"),
+        ],
+    )
+
+    def database(sql: str) -> execute.Result:
+        if sql == "SELECT 1 AS answer, 2 AS extra":
+            return execute.Result(columns=["answer", "extra"], rows=[[1, 2]])
+        return execute.Result(columns=["answer"], rows=[[int(sql.split()[1])]])
+
+    built, _ = report.build(config().for_split("freeform"), data, results, database, log=lambda _: None)
+
+    tuned = built.systems[0]
+    assert built.judge == "columns"
+    assert (tuned.accuracy.correct, tuned.strict_accuracy.correct if tuned.strict_accuracy else None) == (
+        3,
+        1,
+    )
+    page = report.render(built)
+    assert "*Strict* also requires no extra columns." in page
+    header = next(line for line in page.splitlines() if line.startswith("| System"))
+    assert "| Strict |" in header

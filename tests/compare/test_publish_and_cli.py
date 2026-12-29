@@ -59,11 +59,22 @@ def test_the_card_section_is_added_once_and_then_replaced() -> None:
     first = publish.with_section(card, _report())
     again = publish.with_section(first + "\nFooter.\n", _report())
 
+    start, _ = publish._markers("comparison:test")
+    limits, _ = publish._markers("limits")
     assert first.startswith(card.rstrip("\n"))
-    assert first.count(publish.START) == 1
+    assert first.count(start) == 1
+    assert first.count(limits) == 1
     assert "| Tuned | 10 | 90.0% (59.6% to 98.2%) | 100.0% (51.0% to 100.0%) |" in first
-    assert again.count(publish.START) == 1
-    assert again.endswith("\nFooter.\n")
+    assert "not associated with Formula 1" in first
+    assert again.count(start) == 1
+    assert again.count(limits) == 1
+    assert "Footer." in again
+
+    freeform = _report().model_copy(update={"split": "freeform", "judge": "columns"})
+    both = publish.with_section(again, freeform)
+    assert both.count(start) == 1
+    assert both.count(publish._markers("comparison:freeform")[0]) == 1
+    assert "## Free-form questions (10, written by hand)" in both
 
 
 class FakeHub:
@@ -118,7 +129,7 @@ def test_publish_uploads_results_and_card_and_only_goes_public_when_asked(tmp_pa
     kinds = [kind for kind, _ in hub.calls]
     assert kinds == ["folder", "download", "file"]
     assert hub.calls[0][1] == ("me/adapter", "eval/test")
-    assert publish.START in str(hub.calls[2][1])
+    assert publish._markers("comparison:test")[0] in str(hub.calls[2][1])
 
     publish.publish(hub, "me/adapter", _report(), tmp_path, public=True)
     assert hub.calls[-1] == ("settings", False)

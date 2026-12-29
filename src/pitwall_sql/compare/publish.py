@@ -19,9 +19,28 @@ from typing import Protocol
 from pitwall_sql.compare import records
 from pitwall_sql.compare.report import Report, _pct
 
-START = "<!-- pitwall-sql:comparison:start -->"
-END = "<!-- pitwall-sql:comparison:end -->"
 GITHUB = "https://github.com/Dawoodikram482/pitwall-sql"
+
+LIMITS = """## Limits and terms
+
+- **Two numbers, on purpose.** The test split comes from the same question templates the
+  model was trained on (its races and three of its templates are held out), so its accuracy
+  is in-domain. The free-form set was written by hand, not from the templates: it is the
+  better guide to how the model copes with questions people actually type.
+- **One database.** The adapter knows the Pit Wall schema (OpenF1 data, 2023 to 2026); on
+  another schema it would need training again.
+- **As measured.** 4-bit weights on a T4, greedy decoding, the prompt in `pitwall_sql.prompt`.
+- **Data.** Built on [OpenF1](https://openf1.org) data, which is meant for educational,
+  research and non-commercial fan use; so is this model.
+- **Not affiliated.** An unofficial project, not associated with Formula 1 or the FIA.
+  F1, FORMULA 1 and related marks are trademarks of Formula One Licensing B.V.
+- **Base model.** [Qwen2.5-Coder-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct)
+  by the Qwen team, Apache-2.0.
+"""
+
+
+def _markers(name: str) -> tuple[str, str]:
+    return f"<!-- pitwall-sql:{name}:start -->", f"<!-- pitwall-sql:{name}:end -->"
 
 
 class Hub(Protocol):
@@ -45,41 +64,68 @@ class Hub(Protocol):
 
 
 def section(report: Report) -> str:
-    """The model card's comparison section."""
-    rows = [
-        f"| {s.label} | {s.answered:,} | {_pct(s.accuracy)} | {_pct(s.on_sample)} |" for s in report.systems
-    ]
+    """The model card's section for one split's comparison."""
+    start, end = _markers(f"comparison:{report.split}")
+    if report.judge == "columns":
+        title = f"## Free-form questions ({report.questions}, written by hand)"
+        intro = [
+            "Questions written by hand, not from the training templates: casual wording, circuit and",
+            "first names, comparisons, yes/no and season-wide questions. Right when the answer's",
+            "columns hold the gold rows (a driver may be named by code, name or number); *strict*",
+            "also allows no extra columns.",
+        ]
+        header = "| System | Questions | Execution accuracy | Strict |"
+        rows = [
+            f"| {s.label} | {s.answered:,} | {_pct(s.accuracy)} | "
+            f"{_pct(s.strict_accuracy) if s.strict_accuracy else '-'} |"
+            for s in report.systems
+        ]
+    else:
+        title = f"## Test split ({report.questions:,} template questions, held out)"
+        intro = [
+            f"The {report.questions:,} held-out test questions (races and three templates never seen in",
+            "training): right when the answer returns the gold rows on the same database. The hosted",
+            f"model answered a stratified sample of {report.sample_size}; every system is scored on it too.",
+        ]
+        header = f"| System | Questions | Execution accuracy | On the sample ({report.sample_size}) |"
+        rows = [
+            f"| {s.label} | {s.answered:,} | {_pct(s.accuracy)} | {_pct(s.on_sample)} |"
+            for s in report.systems
+        ]
     return "\n".join(
         [
-            START,
-            f"## Comparison on the {report.split} split (PW-25)",
+            start,
+            title,
             "",
-            f"Execution accuracy on the {report.questions:,} held-out {report.split} questions (races and",
-            "three templates never seen in training): the answer returns the gold rows on the same",
-            f"database. The hosted model answered a stratified sample of {report.sample_size}; every system",
-            "is scored on it too.",
+            *intro,
             "95% Wilson intervals.",
             "",
-            f"| System | Questions | Execution accuracy | On the sample ({report.sample_size}) |",
+            header,
             "| --- | --- | --- | --- |",
             *rows,
             "",
             "Latency, cost, error analysis and examples: "
             f"[results]({GITHUB}/blob/main/results/{report.split}/README.md)"
             f" and `eval/{report.split}/` here.",
-            END,
+            end,
         ]
     )
 
 
-def with_section(card: str, report: Report) -> str:
-    """``card`` with the comparison section replaced, or added at the end."""
-    block = section(report)
-    if START in card and END in card:
-        before, rest = card.split(START, 1)
-        _, after = rest.split(END, 1)
+def _replace(card: str, name: str, block: str) -> str:
+    start, end = _markers(name)
+    if start in card and end in card:
+        before, rest = card.split(start, 1)
+        _, after = rest.split(end, 1)
         return before + block + after
     return card.rstrip("\n") + "\n\n" + block + "\n"
+
+
+def with_section(card: str, report: Report) -> str:
+    """``card`` with this split's section and the limits section, each replaced or added."""
+    card = _replace(card, f"comparison:{report.split}", section(report))
+    start, end = _markers("limits")
+    return _replace(card, "limits", f"{start}\n{LIMITS.rstrip()}\n{end}")
 
 
 def publish(api: Hub, repo: str, report: Report, results: Path, *, public: bool = False) -> str:

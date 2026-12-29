@@ -43,7 +43,7 @@ class Plan:
 def questions_for(config: CompareConfig, system: SystemConfig, data: Path) -> Plan:
     """The questions ``system`` answers, and the worked examples it is shown."""
     comparison = config.comparison
-    examples = load(data, comparison.split, sha256=comparison.test_sha256)
+    examples = load(data, comparison.split, sha256=comparison.fingerprint(comparison.split))
     if system.sample_only:
         chosen = set(sample.stratified(examples, comparison.sample.size, comparison.sample.seed))
         examples = [e for e in examples if e.id in chosen]
