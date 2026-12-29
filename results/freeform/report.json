@@ -1,0 +1,784 @@
+{
+  "split": "freeform",
+  "judge": "columns",
+  "questions": 120,
+  "sample_size": 120,
+  "drift": 0,
+  "systems": [
+    {
+      "name": "finetuned",
+      "label": "Qwen2.5-Coder-1.5B + QLoRA adapter (PW-24)",
+      "kind": "local",
+      "subset": "all",
+      "questions": 120,
+      "answered": 120,
+      "complete": true,
+      "accuracy": {
+        "correct": 33,
+        "count": 120,
+        "rate": 0.275,
+        "low": 0.203,
+        "high": 0.3609
+      },
+      "strict_accuracy": {
+        "correct": 20,
+        "count": 120,
+        "rate": 0.1667,
+        "low": 0.1106,
+        "high": 0.2435
+      },
+      "columns_accuracy": null,
+      "on_sample": {
+        "correct": 33,
+        "count": 120,
+        "rate": 0.275,
+        "low": 0.203,
+        "high": 0.3609
+      },
+      "exact_match": 0.0333,
+      "valid": 0.9917,
+      "ordered": 0.1667,
+      "by_category": [
+        {
+          "name": "flags",
+          "rate": {
+            "correct": 2,
+            "count": 6,
+            "rate": 0.3333,
+            "low": 0.0968,
+            "high": 0.7
+          }
+        },
+        {
+          "name": "grid",
+          "rate": {
+            "correct": 2,
+            "count": 10,
+            "rate": 0.2,
+            "low": 0.0567,
+            "high": 0.5098
+          }
+        },
+        {
+          "name": "neutralisations",
+          "rate": {
+            "correct": 4,
+            "count": 8,
+            "rate": 0.5,
+            "low": 0.2152,
+            "high": 0.7848
+          }
+        },
+        {
+          "name": "pace",
+          "rate": {
+            "correct": 6,
+            "count": 20,
+            "rate": 0.3,
+            "low": 0.1455,
+            "high": 0.519
+          }
+        },
+        {
+          "name": "pit_stops",
+          "rate": {
+            "correct": 2,
+            "count": 14,
+            "rate": 0.1429,
+            "low": 0.0401,
+            "high": 0.3994
+          }
+        },
+        {
+          "name": "results",
+          "rate": {
+            "correct": 6,
+            "count": 20,
+            "rate": 0.3,
+            "low": 0.1455,
+            "high": 0.519
+          }
+        },
+        {
+          "name": "season",
+          "rate": {
+            "correct": 6,
+            "count": 20,
+            "rate": 0.3,
+            "low": 0.1455,
+            "high": 0.519
+          }
+        },
+        {
+          "name": "tyres",
+          "rate": {
+            "correct": 2,
+            "count": 14,
+            "rate": 0.1429,
+            "low": 0.0401,
+            "high": 0.3994
+          }
+        },
+        {
+          "name": "weather",
+          "rate": {
+            "correct": 3,
+            "count": 8,
+            "rate": 0.375,
+            "low": 0.1368,
+            "high": 0.6943
+          }
+        }
+      ],
+      "by_difficulty": [
+        {
+          "name": "easy",
+          "rate": {
+            "correct": 16,
+            "count": 33,
+            "rate": 0.4848,
+            "low": 0.325,
+            "high": 0.6478
+          }
+        },
+        {
+          "name": "hard",
+          "rate": {
+            "correct": 4,
+            "count": 35,
+            "rate": 0.1143,
+            "low": 0.0454,
+            "high": 0.2595
+          }
+        },
+        {
+          "name": "medium",
+          "rate": {
+            "correct": 13,
+            "count": 52,
+            "rate": 0.25,
+            "low": 0.1523,
+            "high": 0.3821
+          }
+        }
+      ],
+      "by_template": [
+        {
+          "name": "unseen",
+          "rate": {
+            "correct": 33,
+            "count": 120,
+            "rate": 0.275,
+            "low": 0.203,
+            "high": 0.3609
+          }
+        }
+      ],
+      "errors": {
+        "empty": 6,
+        "wrong_values": 42,
+        "wrong_row_count": 16,
+        "other_error": 4,
+        "grouping": 3,
+        "not_select": 1,
+        "unknown_column": 13,
+        "types": 2
+      },
+      "latency_ms_p50": 10870.3,
+      "latency_ms_p95": 14702.5,
+      "seconds_per_question": 2.0627,
+      "batch_size": 8,
+      "cost": {
+        "usd_per_1000": 0.2005,
+        "basis": "2.06 GPU-seconds a question at batch 8, T4 at $0.35/h"
+      },
+      "model": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+      "revision": "e3b23484d3a9a85090a66068cd8396cc015c3637",
+      "adapter": "Parranasian-Parrapeero/pitwall-sql-qwen2.5-coder-1.5b-qlora",
+      "adapter_revision": "82e84cc0e48d62990e95a849fd05f2d920681112",
+      "hardware": "Tesla T4 (CUDA 13.0, 1 visible), fp16",
+      "prompt_version": "1",
+      "few_shot": 0
+    },
+    {
+      "name": "base-1.5b",
+      "label": "Qwen2.5-Coder-1.5B, prompted (no adapter)",
+      "kind": "local",
+      "subset": "all",
+      "questions": 120,
+      "answered": 120,
+      "complete": true,
+      "accuracy": {
+        "correct": 0,
+        "count": 120,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.031
+      },
+      "strict_accuracy": {
+        "correct": 0,
+        "count": 120,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.031
+      },
+      "columns_accuracy": null,
+      "on_sample": {
+        "correct": 0,
+        "count": 120,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.031
+      },
+      "exact_match": 0.0,
+      "valid": 0.85,
+      "ordered": 0.0,
+      "by_category": [
+        {
+          "name": "flags",
+          "rate": {
+            "correct": 0,
+            "count": 6,
+            "rate": 0.0,
+            "low": 0.0,
+            "high": 0.3903
+          }
+        },
+        {
+          "name": "grid",
+          "rate": {
+            "correct": 0,
+            "count": 10,
+            "rate": 0.0,
+            "low": 0.0,
+            "high": 0.2775
+          }
+        },
+        {
+          "name": "neutralisations",
+          "rate": {
+            "correct": 0,
+            "count": 8,
+            "rate": 0.0,
+            "low": 0.0,
+            "high": 0.3244
+          }
+        },
+        {
+          "name": "pace",
+          "rate": {
+            "correct": 0,
+            "count": 20,
+            "rate": 0.0,
+            "low": 0.0,
+            "high": 0.1611
+          }
+        },
+        {
+          "name": "pit_stops",
+          "rate": {
+            "correct": 0,
+            "count": 14,
+            "rate": 0.0,
+            "low": 0.0,
+            "high": 0.2153
+          }
+        },
+        {
+          "name": "results",
+          "rate": {
+            "correct": 0,
+            "count": 20,
+            "rate": 0.0,
+            "low": 0.0,
+            "high": 0.1611
+          }
+        },
+        {
+          "name": "season",
+          "rate": {
+            "correct": 0,
+            "count": 20,
+            "rate": 0.0,
+            "low": 0.0,
+            "high": 0.1611
+          }
+        },
+        {
+          "name": "tyres",
+          "rate": {
+            "correct": 0,
+            "count": 14,
+            "rate": 0.0,
+            "low": 0.0,
+            "high": 0.2153
+          }
+        },
+        {
+          "name": "weather",
+          "rate": {
+            "correct": 0,
+            "count": 8,
+            "rate": 0.0,
+            "low": 0.0,
+            "high": 0.3244
+          }
+        }
+      ],
+      "by_difficulty": [
+        {
+          "name": "easy",
+          "rate": {
+            "correct": 0,
+            "count": 33,
+            "rate": 0.0,
+            "low": 0.0,
+            "high": 0.1043
+          }
+        },
+        {
+          "name": "hard",
+          "rate": {
+            "correct": 0,
+            "count": 35,
+            "rate": 0.0,
+            "low": 0.0,
+            "high": 0.0989
+          }
+        },
+        {
+          "name": "medium",
+          "rate": {
+            "correct": 0,
+            "count": 52,
+            "rate": 0.0,
+            "low": 0.0,
+            "high": 0.0688
+          }
+        }
+      ],
+      "by_template": [
+        {
+          "name": "unseen",
+          "rate": {
+            "correct": 0,
+            "count": 120,
+            "rate": 0.0,
+            "low": 0.0,
+            "high": 0.031
+          }
+        }
+      ],
+      "errors": {
+        "not_select": 18,
+        "unknown_column": 84,
+        "wrong_values": 7,
+        "other_error": 8,
+        "empty": 2,
+        "wrong_row_count": 1
+      },
+      "latency_ms_p50": 6383.6,
+      "latency_ms_p95": 17797.3,
+      "seconds_per_question": 2.0359,
+      "batch_size": 8,
+      "cost": {
+        "usd_per_1000": 0.1979,
+        "basis": "2.04 GPU-seconds a question at batch 8, T4 at $0.35/h"
+      },
+      "model": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+      "revision": "e3b23484d3a9a85090a66068cd8396cc015c3637",
+      "adapter": null,
+      "adapter_revision": null,
+      "hardware": "Tesla T4 (CUDA 13.0, 1 visible), fp16",
+      "prompt_version": "1",
+      "few_shot": 0
+    },
+    {
+      "name": "base-7b",
+      "label": "Qwen2.5-Coder-7B, prompted with 3 examples",
+      "kind": "local",
+      "subset": "all",
+      "questions": 120,
+      "answered": 120,
+      "complete": true,
+      "accuracy": {
+        "correct": 38,
+        "count": 120,
+        "rate": 0.3167,
+        "low": 0.2402,
+        "high": 0.4045
+      },
+      "strict_accuracy": {
+        "correct": 25,
+        "count": 120,
+        "rate": 0.2083,
+        "low": 0.1453,
+        "high": 0.2895
+      },
+      "columns_accuracy": null,
+      "on_sample": {
+        "correct": 38,
+        "count": 120,
+        "rate": 0.3167,
+        "low": 0.2402,
+        "high": 0.4045
+      },
+      "exact_match": 0.0,
+      "valid": 0.9417,
+      "ordered": 0.2,
+      "by_category": [
+        {
+          "name": "flags",
+          "rate": {
+            "correct": 1,
+            "count": 6,
+            "rate": 0.1667,
+            "low": 0.0301,
+            "high": 0.5635
+          }
+        },
+        {
+          "name": "grid",
+          "rate": {
+            "correct": 2,
+            "count": 10,
+            "rate": 0.2,
+            "low": 0.0567,
+            "high": 0.5098
+          }
+        },
+        {
+          "name": "neutralisations",
+          "rate": {
+            "correct": 2,
+            "count": 8,
+            "rate": 0.25,
+            "low": 0.0715,
+            "high": 0.5907
+          }
+        },
+        {
+          "name": "pace",
+          "rate": {
+            "correct": 11,
+            "count": 20,
+            "rate": 0.55,
+            "low": 0.3421,
+            "high": 0.7418
+          }
+        },
+        {
+          "name": "pit_stops",
+          "rate": {
+            "correct": 7,
+            "count": 14,
+            "rate": 0.5,
+            "low": 0.268,
+            "high": 0.732
+          }
+        },
+        {
+          "name": "results",
+          "rate": {
+            "correct": 6,
+            "count": 20,
+            "rate": 0.3,
+            "low": 0.1455,
+            "high": 0.519
+          }
+        },
+        {
+          "name": "season",
+          "rate": {
+            "correct": 3,
+            "count": 20,
+            "rate": 0.15,
+            "low": 0.0524,
+            "high": 0.3604
+          }
+        },
+        {
+          "name": "tyres",
+          "rate": {
+            "correct": 3,
+            "count": 14,
+            "rate": 0.2143,
+            "low": 0.0757,
+            "high": 0.4759
+          }
+        },
+        {
+          "name": "weather",
+          "rate": {
+            "correct": 3,
+            "count": 8,
+            "rate": 0.375,
+            "low": 0.1368,
+            "high": 0.6943
+          }
+        }
+      ],
+      "by_difficulty": [
+        {
+          "name": "easy",
+          "rate": {
+            "correct": 17,
+            "count": 33,
+            "rate": 0.5152,
+            "low": 0.3522,
+            "high": 0.675
+          }
+        },
+        {
+          "name": "hard",
+          "rate": {
+            "correct": 4,
+            "count": 35,
+            "rate": 0.1143,
+            "low": 0.0454,
+            "high": 0.2595
+          }
+        },
+        {
+          "name": "medium",
+          "rate": {
+            "correct": 17,
+            "count": 52,
+            "rate": 0.3269,
+            "low": 0.2152,
+            "high": 0.4624
+          }
+        }
+      ],
+      "by_template": [
+        {
+          "name": "unseen",
+          "rate": {
+            "correct": 38,
+            "count": 120,
+            "rate": 0.3167,
+            "low": 0.2402,
+            "high": 0.4045
+          }
+        }
+      ],
+      "errors": {
+        "not_select": 7,
+        "empty": 8,
+        "unknown_column": 8,
+        "wrong_row_count": 9,
+        "wrong_values": 40,
+        "too_many_rows": 1,
+        "other_error": 4,
+        "grouping": 2,
+        "wrong_columns": 2,
+        "types": 1
+      },
+      "latency_ms_p50": 8548.0,
+      "latency_ms_p95": 11297.6,
+      "seconds_per_question": 4.3432,
+      "batch_size": 4,
+      "cost": {
+        "usd_per_1000": 0.4223,
+        "basis": "4.34 GPU-seconds a question at batch 4, T4 at $0.35/h"
+      },
+      "model": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "revision": "c03e6d358207e414f1eca0bb1891e29f1db0e242",
+      "adapter": null,
+      "adapter_revision": null,
+      "hardware": "Tesla T4 (CUDA 13.0, 1 visible), fp16",
+      "prompt_version": "1",
+      "few_shot": 3
+    }
+  ],
+  "head_to_head": [
+    {
+      "first": "finetuned",
+      "second": "base-1.5b",
+      "questions": 120,
+      "both_right": 0,
+      "only_first": 33,
+      "only_second": 0,
+      "both_wrong": 87,
+      "p_value": 0.0
+    },
+    {
+      "first": "finetuned",
+      "second": "base-7b",
+      "questions": 120,
+      "both_right": 19,
+      "only_first": 14,
+      "only_second": 19,
+      "both_wrong": 68,
+      "p_value": 0.48685
+    }
+  ],
+  "examples": [
+    {
+      "system": "finetuned",
+      "kind": "wrong_values",
+      "hint": "",
+      "question": "Japanese GP 2025 - who finished 4th, 5th and 6th?",
+      "gold": "SELECT r.position, d.name_acronym FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name = 'Japanese Grand Prix' AND r.position BETWEEN 4 AND 6 ORDER BY r.position",
+      "predicted": "SELECT d.name_acronym, r.number_of_laps FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name ILIKE '%Japanese%' AND r.position BETWEEN 4 AND 6 ORDER BY r.number_of_laps DESC, d.name_acronym",
+      "error": null
+    },
+    {
+      "system": "finetuned",
+      "kind": "wrong_row_count",
+      "hint": "tables, filters",
+      "question": "What was the winner's race time at Suzuka in 2023, in minutes rounded to one decimal?",
+      "gold": "SELECT ROUND(r.duration_s / 60, 1) AS minutes FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2023 AND m.meeting_name = 'Japanese Grand Prix' AND r.position = 1",
+      "predicted": "SELECT ROUND(l.lap_duration / 1000, 1) AS time_s, ROUND(l.lap_duration / 1000 / 60, 1) AS time_m FROM laps l JOIN sessions s ON s.session_key = l.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = l.session_key AND d.driver_number = l.driver_number WHERE s.session_name = 'Race' AND m.year = 2023 AND m.location = 'Suzuka' AND d.name_acronym = 'VER'",
+      "error": null
+    },
+    {
+      "system": "finetuned",
+      "kind": "unknown_column",
+      "hint": "",
+      "question": "Who lost the most places between the grid and the flag at Monza in 2025?",
+      "gold": "SELECT d.name_acronym, r.position - g.position AS places_lost FROM session_results r JOIN starting_grid g ON g.session_key = r.session_key AND g.driver_number = r.driver_number JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name = 'Italian Grand Prix' AND r.position - g.position = (SELECT MAX(r2.position - g2.position) FROM session_results r2 JOIN starting_grid g2 ON g2.session_key = r2.session_key AND g2.driver_number = r2.driver_number WHERE r2.session_key = r.session_key) ORDER BY d.name_acronym",
+      "predicted": "SELECT d.name_acronym, g.position AS grid, c.flag, c.lap_number AS flag_lap FROM race_control c JOIN starting_grid g ON g.session_key = c.session_key AND g.driver_number = c.driver_number JOIN sessions s ON s.session_key = c.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = c.session_key AND d.driver_number = c.driver_number WHERE s.session_name = 'Race' AND m.year = 2025 AND m.location = 'Monza' AND c.flag IS NOT NULL ORDER BY c.lap_number, c.flag_lap LIMIT 1",
+      "error": "column c.flag_lap does not exist"
+    },
+    {
+      "system": "finetuned",
+      "kind": "empty",
+      "hint": "tables, filters, ordering",
+      "question": "who took the chequered flag first in Las Vegas in 2024?",
+      "gold": "SELECT d.name_acronym FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2024 AND m.meeting_name = 'Las Vegas Grand Prix' AND r.position = 1",
+      "predicted": "SELECT d.name_acronym FROM race_control c JOIN sessions s ON s.session_key = c.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = c.session_key AND d.driver_number = c.driver_number WHERE s.session_name = 'Race' AND m.year = 2024 AND m.location = 'Las Vegas' AND c.flag = 'CHEQUERED' ORDER BY c.lap_number",
+      "error": null
+    },
+    {
+      "system": "finetuned",
+      "kind": "other_error",
+      "hint": "",
+      "question": "Which drivers beat their team-mate at the 2025 Monaco Grand Prix?",
+      "gold": "WITH ranked AS (SELECT d.name_acronym, d.team_name, r.position, ROW_NUMBER() OVER (PARTITION BY d.team_name ORDER BY r.position NULLS LAST) AS team_rank, COUNT(*) OVER (PARTITION BY d.team_name) AS drivers FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name = 'Monaco Grand Prix') SELECT name_acronym FROM ranked WHERE team_rank = 1 AND drivers = 2 AND position IS NOT NULL ORDER BY name_acronym",
+      "predicted": "SELECT d.name_acronym, d.team_name, r.position AS my_position, m.position AS team_position FROM session_results r JOIN starting_grid m ON m.session_key = r.session_key AND m.driver_number = r.driver_number JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.session_key = r.session_key AND m.position = 1 AND s.year = 2025 AND s.meeting_name = 'Monaco Grand Prix' AND r.position > 1 AND (d.name_acronym, r.position) IN (SELECT d.name_acronym, r.position FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.session_key = r.session_key AND m.position = 1 AND s.year = 2025 AND s.meeting_name = 'Monaco Grand Prix' AND r.position > 1)",
+      "error": "table name \"m\" specified more than once"
+    },
+    {
+      "system": "finetuned",
+      "kind": "grouping",
+      "hint": "",
+      "question": "How many drivers weren't classified in Monaco in 2023?",
+      "gold": "SELECT COUNT(*) AS not_classified FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2023 AND m.meeting_name = 'Monaco Grand Prix' AND r.position IS NULL",
+      "predicted": "SELECT COUNT(*) AS dnf FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2023 AND m.location = 'Monaco' AND r.dnf ORDER BY d.name_acronym",
+      "error": "column \"d.name_acronym\" must appear in the GROUP BY clause or be used in an aggregate function"
+    },
+    {
+      "system": "base-1.5b",
+      "kind": "unknown_column",
+      "hint": "",
+      "question": "Japanese GP 2025 - who finished 4th, 5th and 6th?",
+      "gold": "SELECT r.position, d.name_acronym FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name = 'Japanese Grand Prix' AND r.position BETWEEN 4 AND 6 ORDER BY r.position",
+      "predicted": "WITH session_results AS ( SELECT session_key, driver_number, position, points, number_of_laps, dnf, dns, dsq, duration_s, gap_to_leader_s, laps_down FROM session_results WHERE session_name = 'Race' ), drivers AS ( SELECT driver_number, full_name FROM session_drivers WHERE session_key = ( SELECT session_key FROM sessions WHERE session_name = 'Race' ) ), positions AS ( SELECT driver_number, position, full_name FROM ( SELECT driver_number, position, full_name, ROW_NUMBER() OVER (PARTITION BY driver_number ORDER BY position) AS rn FROM session_results ) subquery WHERE rn IN (4, 5, 6) ) SELECT d.full_name AS driver_name, p.position AS position FROM drivers d JOIN positions p ON d.driver_number = p.driver_number",
+      "error": "column \"session_name\" does not exist"
+    },
+    {
+      "system": "base-1.5b",
+      "kind": "not_select",
+      "hint": "",
+      "question": "who took the chequered flag first in Las Vegas in 2024?",
+      "gold": "SELECT d.name_acronym FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2024 AND m.meeting_name = 'Las Vegas Grand Prix' AND r.position = 1",
+      "predicted": "WITH chequered_flags AS ( SELECT s.session_key, s.date_start, s.circuit_short_name, s.location, r.name_acronym, r.full_name, r.team_name, sr.position, sr.duration_s, sr.gap_to_leader_s, sr.laps_down FROM sessions s JOIN session_results sr ON s.session_key = sr.session_key JOIN session_drivers sd ON s.session_key = sd.session_key JOIN starting_grid sg ON s.session_key = sg.session_key JOIN drivers d ON sd.driver_number = d.driver_number WHERE s.circuit_short_name = 'Las Vegas' AND s.year = 2024 AND sr.category = 'ChequeredFlag' AND sr.position = 1 ) SELECT c.name_acronym, c.full_name, c.team_name, c.circuit_short_name, c.location, c.date_start, c.circuit_short_name, c.location, c.position, c.duration_s, c.gap_to_leader_s, c.laps_down FROM chequered_flags c ORDER BY c.date_start",
+      "error": null
+    },
+    {
+      "system": "base-1.5b",
+      "kind": "other_error",
+      "hint": "",
+      "question": "On how many laps did Verstappen go under 1:36 in the 2026 Las Vegas race?",
+      "gold": "SELECT COUNT(*) AS laps FROM laps l JOIN sessions s ON s.session_key = l.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = l.session_key AND d.driver_number = l.driver_number WHERE s.session_name = 'Race' AND m.year = 2026 AND m.meeting_name = 'Las Vegas Grand Prix' AND d.name_acronym = 'VER' AND l.lap_duration < 96",
+      "predicted": "SELECT COUNT(DISTINCT T1.lap_number) FROM laps AS T1 INNER JOIN session_results AS T2 ON T1.session_key = T2.session_key WHERE T2.driver_number = (SELECT driver_number FROM session_drivers WHERE name_acronym = 'VER') AND T1.lap_duration < 136",
+      "error": "more than one row returned by a subquery used as an expression"
+    },
+    {
+      "system": "base-1.5b",
+      "kind": "wrong_values",
+      "hint": "tables, filters, aggregation",
+      "question": "Was anybody disqualified at the 2024 Las Vegas Grand Prix?",
+      "gold": "SELECT BOOL_OR(r.dsq) AS anyone_disqualified FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2024 AND m.meeting_name = 'Las Vegas Grand Prix'",
+      "predicted": "WITH disqualified_drivers AS ( SELECT DISTINCT T1.driver_number FROM session_results AS T1 JOIN sessions AS T2 ON T1.session_key = T2.session_key WHERE T2.session_name = 'Race' AND T1.dnf = TRUE ) SELECT COUNT(*) FROM disqualified_drivers",
+      "error": null
+    },
+    {
+      "system": "base-1.5b",
+      "kind": "empty",
+      "hint": "tables, filters, grouping, ordering",
+      "question": "Who only stopped once at Monza in 2024?",
+      "gold": "SELECT d.name_acronym FROM pit_stops p JOIN sessions s ON s.session_key = p.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = p.session_key AND d.driver_number = p.driver_number WHERE s.session_name = 'Race' AND m.year = 2024 AND m.meeting_name = 'Italian Grand Prix' GROUP BY d.name_acronym HAVING COUNT(*) = 1 ORDER BY d.name_acronym",
+      "predicted": "WITH Monza_2024 AS ( SELECT DISTINCT T1.driver_number FROM session_drivers AS T1 JOIN sessions AS T2 ON T1.session_key = T2.session_key JOIN meetings AS T3 ON T2.meeting_key = T3.meeting_key WHERE T3.circuit_short_name = 'Monza' AND T3.year = 2024 AND T2.session_name = 'Race' ), Monza_2024_stops AS ( SELECT T1.driver_number, COUNT(*) AS stop_count FROM laps AS T1 JOIN sessions AS T2 ON T1.session_key = T2.session_key JOIN meetings AS T3 ON T2.meeting_key = T3.meeting_key WHERE T3.circuit_short_name = 'Monza' AND T3.year = 2024 AND T2.session_name = 'Race' GROUP BY T1.driver_number ) SELECT T1.driver_number FROM Monza_2024 AS T1 WHERE T1.driver_number NOT IN (SELECT T2.driver_number FROM Monza_2024_stops AS T2 WHERE T2.stop_count > 1)",
+      "error": null
+    },
+    {
+      "system": "base-1.5b",
+      "kind": "wrong_row_count",
+      "hint": "tables, filters, aggregation, grouping, ordering",
+      "question": "who got through Suzuka 2024 with the fewest tyre changes?",
+      "gold": "SELECT d.name_acronym, COUNT(*) - 1 AS tyre_changes FROM stints t JOIN sessions s ON s.session_key = t.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = t.session_key AND d.driver_number = t.driver_number WHERE s.session_name = 'Race' AND m.year = 2024 AND m.meeting_name = 'Japanese Grand Prix' GROUP BY d.name_acronym HAVING COUNT(*) = (SELECT MIN(c.n) FROM (SELECT COUNT(*) AS n FROM stints t2 WHERE t2.session_key = MIN(t.session_key) GROUP BY t2.driver_number) AS c) ORDER BY d.name_acronym",
+      "predicted": "WITH Suzuka2024 AS ( SELECT T1.session_key, T1.driver_number, T1.stint_number, T2.compound FROM laps AS T1 JOIN stints AS T2 ON T1.session_key = T2.session_key AND T1.driver_number = T2.driver_number AND T1.lap_number = T2.lap_start ), TyreChanges AS ( SELECT session_key, driver_number, stint_number, COUNT(*) AS tyre_changes FROM Suzuka2024 GROUP BY session_key, driver_number, stint_number ) SELECT T1.session_key, T1.driver_number, T1.stint_number, T1.compound, T2.tyre_changes FROM Suzuka2024 AS T1 JOIN TyreChanges AS T2 ON T1.session_key = T2.session_key AND T1.driver_number = T2.driver_number ORDER BY T2.tyre_changes ASC LIMIT 1",
+      "error": null
+    },
+    {
+      "system": "base-7b",
+      "kind": "wrong_values",
+      "hint": "ordering",
+      "question": "Points scored by Red Bull Racing and McLaren at the 2025 Japanese Grand Prix, per team",
+      "gold": "SELECT d.team_name, SUM(r.points) AS points FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name = 'Japanese Grand Prix' AND d.team_name IN ('Red Bull Racing', 'McLaren') GROUP BY d.team_name ORDER BY d.team_name",
+      "predicted": "SELECT d.team_name, SUM(r.points) AS total_points FROM session_results r JOIN session_drivers d ON d.session_key = r.session_key JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name = 'Japanese Grand Prix' AND d.team_name IN ('Red Bull Racing', 'McLaren') GROUP BY d.team_name",
+      "error": null
+    },
+    {
+      "system": "base-7b",
+      "kind": "wrong_row_count",
+      "hint": "filters, ordering",
+      "question": "Who dropped out of the 2026 Monaco Grand Prix?",
+      "gold": "SELECT d.name_acronym FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2026 AND m.meeting_name = 'Monaco Grand Prix' AND r.dnf ORDER BY d.name_acronym",
+      "predicted": "SELECT d.full_name FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2026 AND m.meeting_name = 'Monaco Grand Prix' AND r.position IS NULL",
+      "error": null
+    },
+    {
+      "system": "base-7b",
+      "kind": "empty",
+      "hint": "filters",
+      "question": "How far behind the winner did Hamilton finish at Suzuka in 2024, in seconds?",
+      "gold": "SELECT r.gap_to_leader_s FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2024 AND m.meeting_name = 'Japanese Grand Prix' AND d.name_acronym = 'HAM'",
+      "predicted": "SELECT r.gap_to_leader_s FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2024 AND m.meeting_name = 'Suzuka' AND d.full_name ILIKE '%Hamilton'",
+      "error": null
+    },
+    {
+      "system": "base-7b",
+      "kind": "unknown_column",
+      "hint": "",
+      "question": "Did both Ferraris score points at Monaco in 2024?",
+      "gold": "SELECT BOOL_AND(r.points > 0) AS both_scored FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2024 AND m.meeting_name = 'Monaco Grand Prix' AND d.team_name = 'Ferrari'",
+      "predicted": "SELECT EXISTS(SELECT * FROM session_results sr JOIN sessions s ON s.session_key = sr.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE m.year = 2024 AND m.meeting_name = 'Monaco Grand Prix' AND sr.points > 0 AND sr.team_name = 'Ferrari') AND EXISTS(SELECT * FROM session_results sr JOIN sessions s ON s.session_key = sr.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE m.year = 2024 AND m.meeting_name = 'Monaco Grand Prix' AND sr.points > 0 AND sr.team_name = 'Ferrari')",
+      "error": "column sr.team_name does not exist"
+    },
+    {
+      "system": "base-7b",
+      "kind": "not_select",
+      "hint": "",
+      "question": "Which team took home the most points from Monza in 2025?",
+      "gold": "SELECT d.team_name, SUM(r.points) AS points FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name = 'Italian Grand Prix' GROUP BY d.team_name ORDER BY points DESC, d.team_name LIMIT 1",
+      "predicted": "SELECT t.team_name, SUM(r.points) AS total_points FROM session_results r JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number JOIN teams t ON t.team_key = d.team_key JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE m.year = 2025 AND m.circuit_short_name = 'Monza' GROUP BY t.team_name ORDER BY total_points DESC LIMIT 1",
+      "error": null
+    },
+    {
+      "system": "base-7b",
+      "kind": "other_error",
+      "hint": "",
+      "question": "Who lost the most places between the grid and the flag at Monza in 2025?",
+      "gold": "SELECT d.name_acronym, r.position - g.position AS places_lost FROM session_results r JOIN starting_grid g ON g.session_key = r.session_key AND g.driver_number = r.driver_number JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name = 'Italian Grand Prix' AND r.position - g.position = (SELECT MAX(r2.position - g2.position) FROM session_results r2 JOIN starting_grid g2 ON g2.session_key = r2.session_key AND g2.driver_number = r2.driver_number WHERE r2.session_key = r.session_key) ORDER BY d.name_acronym",
+      "predicted": "SELECT d.full_name, g.position - f.position AS place_loss FROM session_drivers d JOIN starting_grid g ON g.session_key = d.session_key AND g.driver_number = d.driver_number JOIN session_results r ON r.session_key = d.session_key AND r.driver_number = d.driver_number JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2025 AND m.circuit_short_name = 'Monza' ORDER BY place_loss DESC LIMIT 1",
+      "error": "missing FROM-clause entry for table \"f\""
+    }
+  ],
+  "prices": {
+    "gpu_t4_per_hour": 0.35,
+    "gpu_source": "Google Cloud on-demand NVIDIA T4, cloud.google.com/products/compute/gpus-pricing (checked 2026-12-25)"
+  }
+}

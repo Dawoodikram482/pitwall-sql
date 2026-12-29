@@ -6,6 +6,31 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-30
+
+### Added
+
+- The PW-25 results: `results/test/` and `results/freeform/` (every answer, every outcome,
+  `report.json` and the page), from the Kaggle run at `627ed02`, and a summary in
+  `docs/comparison.md` and the README. The fine-tuned 1.5B model: 94.2% on the template
+  test split and 27.5% on the free-form set; the same model without its adapter 1.5% and
+  0%; Qwen2.5-Coder-7B with three examples 31.0% and 31.7%.
+- The model card's limits say the model is strong on the question types it was trained on
+  and level with a prompted 7B model on new ones.
+
+### Fixed
+
+- `compare report` no longer crashes on SQL that cannot be tokenized (a reply cut off
+  inside a string): the safety check catches every sqlglot error.
+- The exact McNemar test no longer overflows past 1,023 discordant questions.
+- A strictly judged split also reports accuracy on the columns, and with the column judge
+  an answer with extra columns is classed by its rows and values.
+
+### Changed
+
+- The comparison's answer files are exempt from the 500 KB pre-commit limit, like the
+  dataset. The Kaggle notebooks run the v0.4.1 tag.
+
 ## [0.4.0] - 2026-12-29
 
 ### Added

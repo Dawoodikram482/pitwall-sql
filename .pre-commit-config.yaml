@@ -14,7 +14,7 @@ repos:
       - id: check-merge-conflict
       - id: check-added-large-files
         args: [--maxkb=500]
-        exclude: ^data/.*\.jsonl$  # the dataset (a few MB), versioned with the code that builds it
+        exclude: ^(data|results)/.*\.jsonl$  # the dataset and the comparison's answers (a few MB each)
       - id: detect-private-key
 
   - repo: https://github.com/astral-sh/ruff-pre-commit

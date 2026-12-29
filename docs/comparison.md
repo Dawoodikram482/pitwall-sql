@@ -2,8 +2,48 @@
 
 PW-24 fine-tuned a small model, Qwen2.5-Coder-1.5B, to turn Formula 1 questions into SQL.
 This page explains how it is compared with models that were only *prompted*, what the
-numbers mean, and how to run the comparison again. The results themselves are in
-[results/test/README.md](../results/test/README.md), written by the code.
+numbers mean, and how to run the comparison again. The results are summed up just below;
+the full pages, written by the code, are [results/test/](../results/test/README.md) and
+[results/freeform/](../results/freeform/README.md).
+
+## Results (29 December 2026)
+
+The three GPU systems, on Kaggle at commit `627ed02` (results in
+[results/test/](../results/test/README.md) and [results/freeform/](../results/freeform/README.md)).
+gpt-oss-120b is still to run.
+
+| | Template test split (2,016) | | Hand-written free-form (120) | |
+| --- | --- | --- | --- | --- |
+| | strict | on the columns | on the columns | strict |
+| **Fine-tuned 1.5B** | **94.2%** (93.1 to 95.1) | 94.2% | **27.5%** (20.3 to 36.1) | 16.7% |
+| Same 1.5B, no adapter | 1.5% (1.1 to 2.2) | 1.5% | 0.0% (0.0 to 3.1) | 0.0% |
+| 7B, three examples | 31.0% (29.0 to 33.1) | 33.3% | 31.7% (24.0 to 40.5) | 20.8% |
+
+What they say:
+
+- **The adapter is what works.** The same 1.5B model without it scores 1.5% and 0%: it
+  invents column names (1,306 of its wrong answers are an unknown column). With it: 94.2%
+  and 27.5%, both far beyond chance (exact McNemar, p < 0.001).
+- **On familiar question types, the fine-tune is far ahead.** 94.2% against 31.0% for a
+  model almost five times its size, with 1,295 questions only the fine-tune got right and
+  21 only the 7B did. Judging on the columns barely moves the 7B (31.0% to 33.3%), so
+  the gap is not the dataset's column habits: it is the SQL.
+- **On new kinds of question, the lead is gone.** Within the test split, the three
+  templates the fine-tune never saw: 16.7%, against 99.1% on the templates it trained on;
+  the 7B scores 15.8%. On the hand-written set, the fine-tune and the 7B are level
+  (27.5% against 31.7%, p = 0.49), with each right where the other is wrong on 14 and 19.
+- **Where the fine-tune fails on free questions**, the query usually runs but means
+  something else: 42 of its 87 misses have the right shape and wrong values, 16 the
+  wrong number of rows. It reaches for a pattern it knows (`dnf` for "disqualified",
+  race-control flags to find a winner, one driver's points for a team's).
+- **Cost.** At list price, $0.17 a thousand questions for the fine-tune and $0.38 for
+  the 7B (T4 time). The latencies (11 s and 7 s at p50) are one question at a time in
+  4-bit on a T4, not a serving figure: the served model is measured as `finetuned-gguf`.
+
+In one line: fine-tuning a 1.5B model on one database makes it far better than a 7B
+model on the kinds of question it was trained on, and as good as the 7B on questions
+people actually type, at under half the cost. The next gain is in the training data:
+more varied questions (paraphrases, new templates), measured on the same free-form set.
 
 ## The question
 
