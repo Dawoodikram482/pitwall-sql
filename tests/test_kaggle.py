@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-NOTEBOOKS = [ROOT / "notebooks" / "kaggle-train.ipynb", ROOT / "notebooks" / "kaggle-compare.ipynb"]
+NOTEBOOKS = [ROOT / "notebooks" / f"kaggle-{name}.ipynb" for name in ("train", "compare", "gguf")]
 NOTEBOOK = NOTEBOOKS[0]
 each_notebook = pytest.mark.parametrize("notebook_path", NOTEBOOKS, ids=lambda p: p.stem)
 

@@ -110,3 +110,14 @@ def test_a_bad_request_is_not_retried() -> None:
 def test_an_empty_reply_is_an_empty_answer() -> None:
     answer = client(lambda _: httpx.Response(200, json={"choices": [{"message": {}}]}), []).ask("Q?")
     assert (answer.text, answer.input_tokens) == ("", 0)
+
+
+def test_a_local_server_needs_no_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    """llama-server takes no key: the system has no api_key_env and no Authorization is sent."""
+    from pitwall_sql.compare.config import SystemConfig
+    from pitwall_sql.compare.predict import api_client
+
+    system = SystemConfig(name="gguf", label="g", kind="api", model="m", base_url="http://127.0.0.1:8081/v1")
+    client = api_client(system)
+    assert "authorization" not in client._http.headers
+    client.close()

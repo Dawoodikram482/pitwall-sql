@@ -17,6 +17,7 @@ evaluation that compares it with a prompted baseline.
 | PW-23 | Execution-validated text-to-SQL dataset with splits and a dataset card | Done (0.1.0) |
 | PW-24 | QLoRA fine-tune on Kaggle with config-pinned runs | Done (0.2.0) |
 | PW-25 | Execution accuracy against prompted baselines; publish to Hugging Face Hub | Code done (0.3.0); results after the runs |
+| PW-26 | `POST /ask` behind the `ask_sql` MCP tool: the fine-tune on llama.cpp, Groq as fallback, layered guards | Done (0.4.0) |
 
 ## The dataset
 
@@ -154,6 +155,23 @@ way: [ADR 5](docs/adr/0005-comparison-design.md).
 | `pitwall_sql.compare.report`, `.analyse` | Scoring, statistics, the error funnel, the results page |
 | `pitwall_sql.compare.publish` | Answers and results to the Hub, the model-card section |
 
+## Serving: `POST /ask` (PW-26)
+
+The service answers a question with one SQL query and its rows; pitwall-mcp's `ask_sql`
+tool calls it. The fine-tuned model runs as a 4-bit GGUF in llama.cpp's `llama-server` on
+the CPU, with the long schema prompt kept in its prompt cache; gpt-oss-120b on Groq is the
+fallback. Whatever a model writes passes the same safety check the comparison used, a
+serving guard, and a read-only transaction with a timeout and a row cap, as a login that
+cannot write. Every answer says which model wrote it and what each backend tried.
+
+```bash
+python -m pitwall_sql.gguf build ...   # Kaggle CPU: notebooks/kaggle-gguf.ipynb
+uv run poe run                         # POST http://127.0.0.1:8000/ask {"question": "..."}
+```
+
+The method, the guard rules, the prompt cache and how to run and measure it:
+[docs/serving.md](docs/serving.md). Why it is built this way: ADR 6.
+
 ## Quickstart
 
 Requires [uv](https://docs.astral.sh/uv/getting-started/installation/). uv installs Python 3.12 itself if needed.
@@ -190,7 +208,9 @@ Run `uv run poe` to list them.
 | `uv run poe evaluate <predictions>` | Score a predictions file (`--split`, `DATABASE_URL` for execution) |
 | `uv run poe pin-data` | Write the current data fingerprints into every config in `configs/` |
 | `uv run poe kaggle-requirements` | Regenerate `requirements/kaggle.txt` from `uv.lock` |
-| `uv run poe run` | Start the service |
+| `uv run poe gguf build ...` | Merge, convert and quantize the fine-tune to a GGUF, and publish it (train extra) |
+| `uv run poe smoke-gguf` | A tiny model through merge, quantize and llama-server, with the prompt cache (`LLAMA_CPP_DIR`) |
+| `uv run poe run` | Start the service (`POST /ask`) |
 | `uv run poe dev` | Start with auto-reload |
 | `uv run poe hooks` | Install the pre-commit hooks |
 
@@ -205,11 +225,11 @@ src/pitwall_sql/
 └── __main__.py  Entry point: python -m pitwall_sql
 tests/           Unit and API tests (tests/train: fine-tuning, with the CPU smoke test)
 configs/         One TOML file per training run
-notebooks/       The Kaggle notebook that runs a config on a free GPU
+notebooks/       The Kaggle notebooks: training, the comparison, the GGUF build (CPU)
 requirements/    kaggle.txt: the locked training stack without torch (generated)
 tools/           kaggle_requirements.py, pin_data.py
 data/            The dataset and its card
-docs/            training.md (how to run a fine-tune) and adr/ (architecture decisions)
+docs/            training.md, comparison.md, serving.md and adr/ (architecture decisions)
 ```
 
 Dependencies point inward: `api → services → domain ← adapters`. Services depend on
@@ -223,8 +243,10 @@ Copy `.env.example` to `.env` and adjust. `.env` is git-ignored.
 | --- | --- | --- |
 | `HOST` | `127.0.0.1` (Docker: `0.0.0.0`) | Address the server binds to |
 | `PORT` | `8000` | Port the server listens on |
-| `DATABASE_URL` | - | A Pit Wall database (read-only login) for `build-dataset` and execution accuracy |
-| `HF_TOKEN` | - | Hugging Face write token for `train` (never commit it) |
+| `DATABASE_URL` | - | A Pit Wall database (read-only login): `build-dataset`, execution accuracy, `POST /ask` |
+| `HF_TOKEN` | - | Hugging Face write token for `train`, `compare publish` and `gguf build` (never commit it) |
+| `GROQ_API_KEY` | - | The prompted baseline, and `POST /ask`'s fallback |
+| `ASK_BACKENDS`, `LLAMA_URL`, `ASK_*` | see `.env.example` | The ask service: [docs/serving.md](docs/serving.md#settings) |
 
 ## Design decisions
 
@@ -232,6 +254,8 @@ Copy `.env.example` to `.env` and adjust. `.env` is git-ignored.
 - [ADR 2: Use poethepoet as the task runner](docs/adr/0002-poethepoet-task-runner.md)
 - [ADR 3: A template dataset validated by execution, split by race](docs/adr/0003-execution-validated-template-dataset.md)
 - [ADR 4: QLoRA on Qwen2.5-Coder-1.5B, one pinned config per run](docs/adr/0004-qlora-pinned-runs.md)
+- [ADR 5: Comparing the fine-tuned model: same prompt, an ablation, and a sample for the API](docs/adr/0005-comparison-design.md)
+- [ADR 6: Serving ask_sql: the fine-tune on llama.cpp first, Groq second, layered guards](docs/adr/0006-serving-ask-sql.md)
 
 ## License
 

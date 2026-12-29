@@ -1,6 +1,6 @@
 [project]
 name = "pitwall-sql"
-version = "0.3.0"
+version = "0.4.0"
 description = "Pit Wall text-to-SQL: an execution-validated dataset and a QLoRA fine-tuned model for F1 questions"
 readme = "README.md"
 license = "MIT"
@@ -49,7 +49,7 @@ dev = [
 ]
 
 [build-system]
-requires = ["uv_build>=0.11.32,<0.12.0"]
+requires = ["uv_build>=0.11.32,<0.14.0"]
 build-backend = "uv_build"
 
 # ---------------------------------------------------------------------------
@@ -69,8 +69,10 @@ lint = { sequence = [{ cmd = "ruff check ." }, { cmd = "ruff format --check ." }
 typecheck = { cmd = "mypy", help = "Type-check with mypy --strict" }
 test = { cmd = "pytest", help = "Run tests with coverage (fails below 80%)" }
 check = { sequence = ["lint", "typecheck", "test"], help = "Everything CI runs" }
-run = { cmd = "python -m pitwall_sql", help = "Start the service" }
-dev = { cmd = "uvicorn pitwall_sql.api.app:create_app --factory --reload", help = "Start with auto-reload" }
+gguf = { cmd = "python -m pitwall_sql.gguf", help = "Package the fine-tuned model as a GGUF: poe gguf build --help (train extra)", envfile = ".env" }
+smoke-gguf = { cmd = "pytest tests/test_gguf_smoke.py -m train --no-cov", help = "Merge, quantize and serve a tiny model in llama-server (LLAMA_CPP_DIR)" }
+run = { cmd = "python -m pitwall_sql", help = "Start the service (POST /ask)", envfile = ".env" }
+dev = { cmd = "uvicorn pitwall_sql.api.app:create_app --factory --reload", help = "Start with auto-reload", envfile = ".env" }
 hooks = { cmd = "pre-commit install", help = "Install the git pre-commit hooks" }
 
 # ---------------------------------------------------------------------------
@@ -131,11 +133,17 @@ files = ["src", "tests", "tools"]
 plugins = ["pydantic.mypy"]
 warn_unreachable = true
 
-# The fine-tuning stack is an optional extra, not installed for the type check; its
-# modules are typed as Any there. pitwall_sql.train.hf is the only code that uses them.
+# The fine-tuning stack is an optional extra, and its type hints are incomplete. Its modules
+# are typed as Any whether or not the extra is installed (follow_imports = "skip"), so the
+# type check gives the same answer in CI and on a machine that ran uv sync --extra train.
 [[tool.mypy.overrides]]
-module = ["torch.*", "transformers.*", "peft.*", "trl.*", "datasets.*", "huggingface_hub.*", "tokenizers.*", "kaggle_secrets"]
+module = [
+    "torch", "torch.*", "transformers", "transformers.*", "peft", "peft.*", "trl", "trl.*",
+    "datasets", "datasets.*", "huggingface_hub", "huggingface_hub.*", "tokenizers", "tokenizers.*",
+    "bitsandbytes", "bitsandbytes.*", "accelerate", "accelerate.*", "kaggle_secrets",
+]
 ignore_missing_imports = true
+follow_imports = "skip"
 
 # ---------------------------------------------------------------------------
 # Pytest and coverage

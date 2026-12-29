@@ -83,3 +83,21 @@ options = { reasoning_effort = "low" }
 price_input_per_million = 0.15
 price_output_per_million = 0.60
 price_source = "Groq list price for openai/gpt-oss-120b (checked 2026-12-25)"
+
+# The fine-tuned model as ask_sql serves it (PW-26): the Q4_K_M GGUF in llama-server, on
+# the CPU it runs on. Quantizing changes the weights, so this measures the served model's
+# accuracy and its latency with the prompt cache. Start the server first
+# (docker compose up -d llm in pitwall-ingest, or llama-server -hf ... --port 8081), then:
+#   uv run poe compare predict --system finetuned-gguf
+#   uv run poe compare --split freeform predict --system finetuned-gguf
+[[systems]]
+name = "finetuned-gguf"
+label = "Fine-tuned 1.5B, Q4_K_M GGUF in llama.cpp on CPU (PW-26)"
+kind = "api"
+model = "pitwall-sql"
+base_url = "http://127.0.0.1:8081/v1"
+few_shot = false
+sample_only = true
+max_new_tokens = 320
+options = { cache_prompt = true }
+price_source = "Runs on your own CPU: no per-question cost"
