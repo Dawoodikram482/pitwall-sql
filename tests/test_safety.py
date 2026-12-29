@@ -41,3 +41,18 @@ def test_read_only_selects_pass(sql: str) -> None:
 def test_everything_else_is_refused(sql: str, reason: str) -> None:
     with pytest.raises(UnsafeSQLError, match=reason):
         check(sql)
+
+
+@pytest.mark.parametrize(
+    "sql",
+    [
+        "SELECT * FROM laps l JOIN stints t ON l.driver_number = t.driver_number WHERE t.compound = '",
+        "SELECT 'unterminated FROM laps",
+        'SELECT "unterminated FROM laps',
+        "SELECT $$ FROM laps",
+    ],
+)
+def test_sql_that_cannot_be_tokenized_is_refused_not_raised(sql: str) -> None:
+    """A model's reply cut off inside a string must score as invalid SQL, not crash the report."""
+    with pytest.raises(UnsafeSQLError, match="not valid SQL"):
+        check(sql)

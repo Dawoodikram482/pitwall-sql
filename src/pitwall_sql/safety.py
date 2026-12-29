@@ -7,7 +7,7 @@ parsing is one layer, not the only one).
 
 import sqlglot
 from sqlglot import exp
-from sqlglot.errors import ParseError
+from sqlglot.errors import SqlglotError
 
 from pitwall_sql.schema import TABLES
 
@@ -31,7 +31,7 @@ def check(sql: str) -> exp.Query:
     """
     try:
         statements = [s for s in sqlglot.parse(sql, read="postgres") if s is not None]
-    except ParseError as error:
+    except SqlglotError as error:  # ParseError, and TokenError for e.g. an unterminated string
         raise UnsafeSQLError(f"not valid SQL: {str(error).splitlines()[0]}") from error
     if len(statements) != 1:
         raise UnsafeSQLError(f"expected one statement, got {len(statements)}")
