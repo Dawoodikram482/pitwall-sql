@@ -60,3 +60,24 @@ def test_the_structure_hint_says_where_the_queries_part() -> None:
     assert analyse.structure(with_cte, "SELECT name_acronym FROM drivers") == ""
     assert analyse.structure("SELECT ((", GOLD) == ""
     assert set(analyse.CLASSES) >= {"no_sql", "wrong_values"}
+
+
+def test_with_the_column_judge_extra_columns_are_not_the_failure() -> None:
+    """An answer with an extra column and the wrong rows is wrong for its rows, not its width."""
+    wide_wrong = Result(columns=["team", "name_acronym"], rows=[["Ferrari", "LEC"], ["Ferrari", "SAI"]])
+    narrow = Result(columns=[], rows=[[], []])
+
+    def diagnose(actual: Result, *, extra: bool = False) -> str:
+        return analyse.diagnose(
+            sql=GOLD,
+            gold_sql=GOLD,
+            valid=True,
+            error=None,
+            expected=ROWS,
+            actual=actual,
+            extra_columns_allowed=extra,
+        ).kind
+
+    assert diagnose(wide_wrong) == "wrong_columns"
+    assert diagnose(wide_wrong, extra=True) == "wrong_values"
+    assert diagnose(narrow, extra=True) == "wrong_columns"

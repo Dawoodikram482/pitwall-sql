@@ -62,7 +62,9 @@ class Scored(BaseModel):
     exact: bool
     correct: bool
     strict: bool = False
-    """Right by the strict judge too: exactly the gold rows, no more columns."""
+    """Right by the strict judge: exactly the gold rows, no more columns."""
+    columns: bool = False
+    """Right by the column judge: the gold columns are among the answer's, row for row."""
     ordered: bool
     kind: str | None = None
     """Why it is wrong (an analyse.CLASSES key); None when correct."""
@@ -108,6 +110,9 @@ class SystemSummary(BaseModel):
     accuracy: Rate
     strict_accuracy: Rate | None = None
     """For a split judged on columns: the share right by the strict judge."""
+    columns_accuracy: Rate | None = None
+    """For a split judged strictly: the share right by the column judge, which forgives the
+    columns a question did not ask for (the dataset's own column conventions)."""
     on_sample: Rate
     exact_match: float
     valid: float
@@ -268,17 +273,31 @@ def score_system(
             except execute.ExecutionError as failure:
                 error = str(failure)
         strict = actual is not None and actual.unordered_digest == expected.unordered_digest
-        correct = strict
-        if actual is not None and not strict and accepted is not None:
-            correct = any(answers_columns(actual, option) for option in accepted[example.id])
+        options = accepted[example.id] if accepted is not None else [expected]
+        columns = strict or (actual is not None and any(answers_columns(actual, o) for o in options))
+        correct = columns if accepted is not None else strict
         ordered = actual is not None and actual.digest == expected.digest
         if correct:
             scored.append(
-                Scored(**fields, valid=True, exact=exact, correct=True, strict=strict, ordered=ordered)
+                Scored(
+                    **fields,
+                    valid=True,
+                    exact=exact,
+                    correct=True,
+                    strict=strict,
+                    columns=columns,
+                    ordered=ordered,
+                )
             )
             continue
         diagnosis = analyse.diagnose(
-            sql=sql, gold_sql=example.sql, valid=valid, error=error, expected=expected, actual=actual
+            sql=sql,
+            gold_sql=example.sql,
+            valid=valid,
+            error=error,
+            expected=expected,
+            actual=actual,
+            extra_columns_allowed=accepted is not None,
         )
         scored.append(
             Scored(
@@ -286,6 +305,7 @@ def score_system(
                 valid=valid,
                 exact=exact,
                 correct=False,
+                columns=columns,
                 ordered=False,
                 kind=diagnosis.kind,
                 hint=diagnosis.hint,
@@ -355,6 +375,7 @@ def summarise(
         complete=answered >= len(scored),
         accuracy=_rate(scored),
         strict_accuracy=wilson(sum(s.strict for s in scored), len(scored)) if column_judged else None,
+        columns_accuracy=None if column_judged else wilson(sum(s.columns for s in scored), len(scored)),
         on_sample=_rate([s for s in scored if s.id in sample_ids]),
         exact_match=round(sum(s.exact for s in scored) / count, 4),
         valid=round(sum(s.valid for s in scored) / count, 4),
@@ -545,6 +566,9 @@ def render(report: Report) -> str:
         if columns
         else [
             "Execution accuracy: the answer returns the gold rows, in any order, on the same database.",
+            "*On the columns* forgives columns the question did not ask for: the gold columns must be",
+            "among the answer's, row for row. The fine-tuned model learned which columns this dataset",
+            "returns; a prompted model has to guess, so the gap between the two judges is that habit.",
         ]
     )
     lines = [
@@ -562,7 +586,8 @@ def render(report: Report) -> str:
                 "System",
                 "Questions",
                 "Execution accuracy",
-                "Strict" if columns else f"On the sample ({report.sample_size})",
+                "Strict" if columns else "On the columns",
+                f"On the sample ({report.sample_size})",
                 "Latency p50 / p95",
                 "Cost per 1,000",
             ],
@@ -571,7 +596,12 @@ def render(report: Report) -> str:
                     f"**{s.label}**",
                     f"{s.answered:,} of {s.questions:,}" + ("" if s.complete else " (incomplete)"),
                     _pct(s.accuracy),
-                    _pct(s.strict_accuracy) if columns and s.strict_accuracy else _pct(s.on_sample),
+                    _pct(s.strict_accuracy)
+                    if columns and s.strict_accuracy
+                    else _pct(s.columns_accuracy)
+                    if s.columns_accuracy
+                    else "-",
+                    _pct(s.on_sample),
                     f"{s.latency_ms_p50:,.0f} / {s.latency_ms_p95:,.0f} ms" if s.latency_ms_p50 else "-",
                     f"${s.cost.usd_per_1000:.3f}" if s.cost.usd_per_1000 is not None else "-",
                 ]
