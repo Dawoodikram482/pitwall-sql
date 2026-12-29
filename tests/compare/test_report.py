@@ -24,6 +24,13 @@ def fake_database(sql: str) -> execute.Result:
     return execute.Result(columns=["answer"], rows=[[-1]])
 
 
+def test_mcnemar_with_more_than_a_thousand_discordant_questions() -> None:
+    """2,016 questions can disagree on well over 1,023 of them; 2**n must not become a float."""
+    assert report.mcnemar(1800, 100) == 0.0  # far below the smallest p the report shows
+    assert report.mcnemar(750, 750) == 1.0
+    assert 0.0 < report.mcnemar(1000, 1100) < 0.05
+
+
 def test_wilson_and_mcnemar() -> None:
     rate = report.wilson(90, 100)
     assert (rate.rate, rate.low, rate.high) == (0.9, 0.8256, 0.9448)

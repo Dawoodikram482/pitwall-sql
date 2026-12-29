@@ -195,7 +195,8 @@ def mcnemar(only_first: int, only_second: int) -> float:
     if n == 0:
         return 1.0
     k = min(only_first, only_second)
-    tail = sum(math.comb(n, i) for i in range(k + 1)) / float(2**n)
+    # int / int is exact and correctly rounded at any size; float(2 ** n) overflows past n = 1023
+    tail = sum(math.comb(n, i) for i in range(k + 1)) / (1 << n)
     return round(min(1.0, 2.0 * tail), 6)
 
 
