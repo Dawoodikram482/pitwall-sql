@@ -6,6 +6,43 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-29
+
+### Added
+
+- `POST /ask` (PW-26): a question in plain words in, one SQL query and its rows out, with
+  the backend that wrote it and every attempt (outcome, latency, tokens, cached tokens).
+  400 for a question that cannot be sent, 422 when no backend wrote a safe query that ran,
+  503 when none can be reached or the database is down. Optional bearer token
+  (`ASK_API_TOKEN`).
+- The backend chain: the fine-tuned model in llama.cpp's `llama-server` first (the trained
+  prompt, `cache_prompt`), gpt-oss-120b on Groq second (the three worked examples PW-25
+  used, frozen in `adapters/examples.json`). A backend that cannot be reached, gives no
+  SQL, gives refused SQL or SQL the database rejects passes the question on.
+- `pitwall_sql.guard`: serving-only rules on top of the shared safety check (a Pit Wall
+  table must be read; unknown functions only from a short allowlist; no
+  `current_user`, `version()`, `repeat`, `generate_series`; at most 4,000 characters), with
+  over forty injection tests and a test that every gold query still passes.
+- A read-only runner: a fresh connection per query, a `READ ONLY` transaction always rolled
+  back, a statement timeout, a row cap (`truncated`), long cells cut, and a refusal to answer
+  with a login that can write.
+- `python -m pitwall_sql.gguf build` (`poe gguf`) and `notebooks/kaggle-gguf.ipynb` (CPU):
+  merge the adapter, convert to GGUF, quantize to `Q4_K_M`, publish with a card and a
+  manifest (revisions, prompt version, llama.cpp release, SHA-256).
+- The `finetuned-gguf` comparison system: the served GGUF over llama-server's API, on the
+  test sample and the free-form set, to measure its accuracy and latency on the CPU.
+- A CPU smoke test (`poe smoke-gguf`, `LLAMA_CPP_DIR`): a tiny model and adapter merged,
+  converted, quantized and served in llama-server; the second question reuses over 90% of
+  the prompt from the cache, and the chain falls back end to end.
+- `docs/serving.md` and ADR 6.
+
+### Changed
+
+- An API system in `configs/compare.toml` may leave out `api_key_env` (a local server).
+- mypy treats the fine-tuning libraries as untyped whether or not the `train` extra is
+  installed, so the pre-commit type check passes after `uv sync --extra train` too.
+- The Kaggle notebooks run the v0.4.0 tag.
+
 ## [0.3.0] - 2026-12-25
 
 ### Added

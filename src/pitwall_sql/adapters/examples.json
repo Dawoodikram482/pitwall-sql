@@ -1,0 +1,14 @@
+[
+  {
+    "question": "What was MAG's finishing position at the 2024 race at Mexico City?",
+    "sql": "SELECT r.position, r.dnf, r.dns, r.dsq FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2024 AND m.circuit_short_name = 'Mexico City' AND d.name_acronym = 'MAG'"
+  },
+  {
+    "question": "What was LEC's best lap time at the 2025 S\u00e3o Paulo GP?",
+    "sql": "SELECT l.lap_number, l.lap_duration FROM laps l JOIN sessions s ON s.session_key = l.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = l.session_key AND d.driver_number = l.driver_number WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name ILIKE '%S\u00e3o Paulo%' AND d.name_acronym = 'LEC' AND l.lap_duration IS NOT NULL ORDER BY l.lap_duration, l.lap_number LIMIT 1"
+  },
+  {
+    "question": "How many pit stops did Verstappen make at the 2024 Emilia Romagna Grand Prix?",
+    "sql": "SELECT COUNT(*) AS pit_stops FROM pit_stops p JOIN sessions s ON s.session_key = p.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = p.session_key AND d.driver_number = p.driver_number WHERE s.session_name = 'Race' AND m.year = 2024 AND m.meeting_name = 'Emilia Romagna Grand Prix' AND d.full_name ILIKE '%Verstappen'"
+  }
+]

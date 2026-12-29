@@ -88,7 +88,7 @@ class SystemConfig(_Section):
     load_in_4bit: bool = True
     # api
     base_url: str | None = None
-    api_key_env: str | None = None
+    api_key_env: str | None = Field(None, description="Where the key is; none for a local server (llama.cpp)")
     options: dict[str, Any] = Field(
         default_factory=dict, description="Extra request fields, e.g. reasoning_effort"
     )
@@ -98,8 +98,8 @@ class SystemConfig(_Section):
 
     @model_validator(mode="after")
     def _complete(self) -> SystemConfig:
-        if self.kind == "api" and not (self.base_url and self.api_key_env):
-            raise ValueError(f"system {self.name}: an api system needs base_url and api_key_env")
+        if self.kind == "api" and not self.base_url:
+            raise ValueError(f"system {self.name}: an api system needs base_url")
         if self.kind == "local" and (self.base_url or self.api_key_env):
             raise ValueError(f"system {self.name}: base_url and api_key_env are for api systems")
         if self.revision is not None and len(self.revision) != 40:

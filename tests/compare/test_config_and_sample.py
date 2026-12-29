@@ -17,7 +17,13 @@ def test_the_committed_configuration_matches_the_committed_test_split() -> None:
     examples = load(ROOT / "data", loaded.comparison.split, sha256=loaded.comparison.test_sha256)
 
     assert len(examples) == 2016
-    assert [s.name for s in loaded.systems] == ["finetuned", "base-1.5b", "base-7b", "gpt-oss-120b"]
+    assert [s.name for s in loaded.systems] == [
+        "finetuned",
+        "base-1.5b",
+        "base-7b",
+        "gpt-oss-120b",
+        "finetuned-gguf",
+    ]
     assert loaded.system("gpt-oss-120b").sample_only
     assert loaded.results_dir(Path("/x")) == Path("/x/results/test")
     with pytest.raises(KeyError, match="no system 'nope'"):

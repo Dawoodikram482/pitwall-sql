@@ -252,12 +252,14 @@ def _prediction(
 
 
 def api_client(system: SystemConfig) -> ChatClient:
-    """The HTTP client for a hosted system, with its key from the environment."""
-    if not (system.base_url and system.api_key_env):
+    """The HTTP client for an API system, with its key (if it needs one) from the environment."""
+    if not system.base_url:
         raise ValueError(f"{system.name} is not an api system")
-    key = os.environ.get(system.api_key_env)
-    if not key:
-        raise SystemExit(f"Set {system.api_key_env} (in .env or the environment) to run {system.name}.")
+    key = ""
+    if system.api_key_env:
+        key = os.environ.get(system.api_key_env, "")
+        if not key:
+            raise SystemExit(f"Set {system.api_key_env} (in .env or the environment) to run {system.name}.")
     return ChatClient(
         base_url=system.base_url,
         api_key=key,
