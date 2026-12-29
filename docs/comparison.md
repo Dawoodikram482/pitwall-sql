@@ -11,6 +11,21 @@ Is a 1.5B model fine-tuned on this one database worth it, compared with simply g
 general model the schema and a few examples? "Worth it" has three parts: is it right more
 often, is it fast enough, and what does it cost to run.
 
+## Two question sets
+
+- **The test split** (2,016 questions) comes from the dataset's templates, with four races
+  and three templates held out of training. It measures the model on the kind of question
+  it was trained on, so its accuracy is in-domain and high.
+- **The free-form set** (120 questions, [freeform/](../freeform/README.md)) was written by
+  hand, not from the templates: casual wording, circuits and first names, comparisons,
+  yes/no and season-wide questions, many of a kind no template asks. It is the better
+  guide to how a model copes with what people actually type, and it is judged on the
+  columns that answer the question (a driver by code, name or number), with the strict
+  result shown too.
+
+Both run through the same commands (`--split test` or `--split freeform`) and every system
+answers both.
+
 ## What answers
 
 | System | What it is | Why it is here |
@@ -22,9 +37,9 @@ often, is it fast enough, and what does it cost to run.
 
 ## Keeping it fair
 
-- **The same questions.** The 2,016 questions of the test split: four races the model
-  never saw in training (Italian, Japanese, Las Vegas, Monaco) and three question templates
-  that exist only in the test split.
+- **The same questions.** The 2,016 questions of the test split (four races the model never
+  saw in training, Italian, Japanese, Las Vegas and Monaco, and three question templates that
+  exist only in the test split) and the 120 free-form questions about the same races.
 - **The same instructions and schema.** Every system gets the same system message
   (`pitwall_sql.prompt`): the rules and the full schema. The prompted 7B and gpt-oss also
   get three worked examples (a question and its SQL), taken from the train split, so they
@@ -90,46 +105,59 @@ system's SQL and the database's message.
 
 ## Running it
 
+The three GPU systems are the comparison PW-25 needs: the fine-tuned model against two
+prompted baselines, on every test question. They run in one Kaggle session. The hosted
+model is an extra row that fills in over a few days of the free tier; the report scores
+whatever answers exist and marks a system that has not finished as incomplete, so it never
+holds the rest up.
+
+**0. Verify the free-form set, once** (a minute, on your laptop). `DATABASE_URL` in `.env`,
+then `uv run poe freeform verify`: every gold query runs on the database, and the set is
+pinned. Read `freeform/REVIEW.md`. Commit `data/freeform.jsonl`, `freeform/REVIEW.md` and
+`configs/compare.toml` before the Kaggle run, so the tagged code it clones has the set.
+
 **1. The GPU systems, on Kaggle** (about 2.5 hours, free). Open
 [notebooks/kaggle-compare.ipynb](../notebooks/kaggle-compare.ipynb) on Kaggle with the
 same secrets as the training notebook (`HF_TOKEN` with write access, `GITHUB_TOKEN`) and
 *Save & Run All*. Each system's answers go to your adapter's Hub repo (`eval/test/`) as soon
 as it finishes; if the session stops, run it again and it carries on.
 
-**2. The hosted system, on your laptop** (a few days of the free tier). `GROQ_API_KEY` in
-`.env`, then:
-
-```bash
-uv run poe compare predict --system gpt-oss-120b    # again each day until it says done
-```
-
-It shares the Groq quota with the agent: the agent's requests and the comparison's count
-against the same daily limit.
-
-**3. The report, on your laptop.** `HF_TOKEN` and `DATABASE_URL` (the read-only login) in
+**2. The report, on your laptop.** `HF_TOKEN` and `DATABASE_URL` (the read-only login) in
 `.env`, and the train extra for the Hub client (`uv sync --extra train`), then:
 
 ```bash
-uv run poe compare fetch      # the GPU systems' answers from the Hub
-uv run poe compare report     # runs every query on the database, writes results/test/
+uv run poe compare fetch && uv run poe compare report                                   # results/test/
+uv run poe compare --split freeform fetch && uv run poe compare --split freeform report # results/freeform/
 ```
 
-Commit `results/test/` (the answers, the outcomes, `report.json` and `README.md`).
+Commit `results/` (the answers, the outcomes, `report.json` and `README.md` of each set).
 
-**4. Publish.** The results and a comparison section in the model card go to the Hub:
+**3. Publish, and tag release R3.** The results and a comparison section in the model card
+go to the Hub:
 
 ```bash
-uv run poe compare publish            # stays private
-uv run poe compare publish --public   # and makes the adapter's repo public
+uv run poe compare publish && uv run poe compare --split freeform publish   # stays private
+uv run poe compare --split freeform publish --public                       # and goes public
 ```
 
-Then tag the commit with the results as release R3.
+The card gets a section per set and a *Limits and terms* section: what the two numbers
+mean, the data's terms (OpenF1, non-commercial) and that the project is unofficial.
+
+**Later: the hosted model.** `GROQ_API_KEY` in `.env`, then once a day until it says done:
+
+```bash
+uv run poe compare predict --system gpt-oss-120b
+```
+
+It shares the Groq quota with the agent. When it is done, run `report` and `publish` again
+and commit the updated `results/test/`: the new row and its head-to-head appear, and the
+card's section is replaced.
 
 ## What it does not show
 
 - **One database, one schema.** The fine-tuned model knows this schema; on another it
   would need training again. The prompted models need only a new prompt.
-- **Template questions.** The questions come from templates with real data, phrased several
-  ways. People ask messier questions; the unseen-template slice is the nearest measure of
-  how well a model copes with something new.
+- **Template questions.** The test split comes from templates with real data, phrased several
+  ways; its accuracy is in-domain. The free-form set is the counterweight, but at 120
+  questions its intervals are wider (about ±7 points near 80%).
 - **A sample for the hosted model.** Its accuracy has a wider range; read it with the range.

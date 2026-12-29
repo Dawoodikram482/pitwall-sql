@@ -6,7 +6,7 @@ import tomllib
 from pathlib import Path
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from pitwall_sql.dataset.files import Split
 
@@ -45,13 +45,22 @@ class ComparisonSection(_Section):
     """What is compared, and where the results go."""
 
     split: Split = "test"
-    test_sha256: str | None = Field(
-        None, description="Fingerprint of the split's file; refused if it differs"
-    )
+    test_sha256: str | None = Field(None, description="Fingerprint of data/test.jsonl; refused if it differs")
+    freeform_sha256: str | None = Field(None, description="Fingerprint of data/freeform.jsonl")
+
+    @field_validator("test_sha256", "freeform_sha256", mode="before")
+    @classmethod
+    def _empty_is_unpinned(cls, value: object) -> object:
+        return None if value == "" else value
+
     results: str = "results"
     sample: SampleSection = SampleSection()
     few_shot: FewShotSection = FewShotSection()
     latency: LatencySection = LatencySection()
+
+    def fingerprint(self, split: Split) -> str | None:
+        """The pinned fingerprint of a split's file, if there is one."""
+        return {"test": self.test_sha256, "freeform": self.freeform_sha256}.get(split)
 
 
 class PricesSection(_Section):
@@ -120,6 +129,10 @@ class CompareConfig(_Section):
             if system.name == name:
                 return system
         raise KeyError(f"no system {name!r}; the configuration has {', '.join(s.name for s in self.systems)}")
+
+    def for_split(self, split: Split) -> CompareConfig:
+        """The same comparison on another split (``--split``)."""
+        return self.model_copy(update={"comparison": self.comparison.model_copy(update={"split": split})})
 
     def results_dir(self, root: Path | None = None) -> Path:
         """Where this split's predictions and reports are kept."""

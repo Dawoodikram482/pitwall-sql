@@ -1,0 +1,1113 @@
+# The hand-written free-form questions (PW-25).
+#
+# Written freely, not from the dataset's templates: casual wording, circuit names instead of
+# race names, first names, combined conditions, comparisons, yes/no questions, season-wide
+# questions. Each has one gold query: the fewest columns that answer it. `note` says how an
+# open word was read, so a reviewer can disagree with the reading, not guess it.
+#
+# `python -m pitwall_sql.freeform verify` runs every query on DATABASE_URL and writes
+# data/freeform.jsonl (with the answers' fingerprints) and freeform/REVIEW.md.
+# Races are the four held-out test races (Monaco, Italian, Japanese, Las Vegas) and whole
+# seasons, so nothing here is about a race the model was trained on.
+
+[[question]]
+id = "results.01"
+category = "results"
+difficulty = "easy"
+question = "who took the chequered flag first in Las Vegas in 2024?"
+sql = """
+SELECT d.name_acronym FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2024 AND m.meeting_name = 'Las Vegas Grand Prix' AND r.position = 1
+"""
+
+[[question]]
+id = "results.02"
+category = "results"
+difficulty = "easy"
+question = "Japanese GP 2025 - who finished 4th, 5th and 6th?"
+sql = """
+SELECT r.position, d.name_acronym FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name = 'Japanese Grand Prix' AND r.position BETWEEN 4 AND 6 ORDER BY r.position
+"""
+
+[[question]]
+id = "results.03"
+category = "results"
+difficulty = "medium"
+question = "How many cars were classified at the end of the 2023 Monaco Grand Prix?"
+sql = """
+SELECT COUNT(*) AS classified FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2023 AND m.meeting_name = 'Monaco Grand Prix' AND r.position IS NOT NULL
+"""
+note = "Classified = has a finishing position."
+
+[[question]]
+id = "results.04"
+category = "results"
+difficulty = "medium"
+question = "Which team took home the most points from Monza in 2025?"
+sql = """
+SELECT d.team_name, SUM(r.points) AS points FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name = 'Italian Grand Prix' GROUP BY d.team_name ORDER BY points DESC, d.team_name LIMIT 1
+"""
+
+[[question]]
+id = "results.05"
+category = "results"
+difficulty = "easy"
+question = "give me the top ten from the 2026 Italian Grand Prix"
+sql = """
+SELECT r.position, d.name_acronym FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2026 AND m.meeting_name = 'Italian Grand Prix' AND r.position <= 10 ORDER BY r.position
+"""
+
+[[question]]
+id = "results.06"
+category = "results"
+difficulty = "easy"
+question = "How far behind the winner did Hamilton finish at Suzuka in 2024, in seconds?"
+sql = """
+SELECT r.gap_to_leader_s FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2024 AND m.meeting_name = 'Japanese Grand Prix' AND d.name_acronym = 'HAM'
+"""
+
+[[question]]
+id = "results.07"
+category = "results"
+difficulty = "medium"
+question = "Did both Ferraris score points at Monaco in 2024?"
+sql = """
+SELECT BOOL_AND(r.points > 0) AS both_scored FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2024 AND m.meeting_name = 'Monaco Grand Prix' AND d.team_name = 'Ferrari'
+"""
+
+[[question]]
+id = "results.08"
+category = "results"
+difficulty = "hard"
+question = "Which drivers scored points at the 2025 Las Vegas race despite starting outside the top ten?"
+sql = """
+SELECT d.name_acronym FROM session_results r JOIN starting_grid g ON g.session_key = r.session_key AND g.driver_number = r.driver_number JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name = 'Las Vegas Grand Prix' AND r.points > 0 AND g.position > 10 ORDER BY d.name_acronym
+"""
+
+[[question]]
+id = "results.09"
+category = "results"
+difficulty = "medium"
+question = "What was the winner's race time at Suzuka in 2023, in minutes rounded to one decimal?"
+sql = """
+SELECT ROUND(r.duration_s / 60, 1) AS minutes FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2023 AND m.meeting_name = 'Japanese Grand Prix' AND r.position = 1
+"""
+
+[[question]]
+id = "results.10"
+category = "results"
+difficulty = "easy"
+question = "Who dropped out of the 2026 Monaco Grand Prix?"
+sql = """
+SELECT d.name_acronym FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2026 AND m.meeting_name = 'Monaco Grand Prix' AND r.dnf ORDER BY d.name_acronym
+"""
+note = "Dropped out = DNF."
+
+[[question]]
+id = "results.11"
+category = "results"
+difficulty = "medium"
+question = "Points scored by Red Bull Racing and McLaren at the 2025 Japanese Grand Prix, per team"
+sql = """
+SELECT d.team_name, SUM(r.points) AS points FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name = 'Japanese Grand Prix' AND d.team_name IN ('Red Bull Racing', 'McLaren') GROUP BY d.team_name ORDER BY d.team_name
+"""
+
+[[question]]
+id = "results.12"
+category = "results"
+difficulty = "easy"
+question = "Who was the last classified finisher in Monaco 2025?"
+sql = """
+SELECT d.name_acronym FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name = 'Monaco Grand Prix' AND r.position = (SELECT MAX(r2.position) FROM session_results r2 WHERE r2.session_key = r.session_key)
+"""
+
+[[question]]
+id = "results.13"
+category = "results"
+difficulty = "hard"
+question = "Name everyone who finished on the same lap as the winner in Las Vegas 2026."
+sql = """
+SELECT d.name_acronym FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2026 AND m.meeting_name = 'Las Vegas Grand Prix' AND r.position IS NOT NULL AND r.number_of_laps = (SELECT w.number_of_laps FROM session_results w WHERE w.session_key = r.session_key AND w.position = 1) ORDER BY r.position
+"""
+note = "Includes the winner."
+
+[[question]]
+id = "results.14"
+category = "results"
+difficulty = "easy"
+question = "Was anybody disqualified at the 2024 Las Vegas Grand Prix?"
+sql = """
+SELECT BOOL_OR(r.dsq) AS anyone_disqualified FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2024 AND m.meeting_name = 'Las Vegas Grand Prix'
+"""
+
+[[question]]
+id = "results.15"
+category = "results"
+difficulty = "hard"
+question = "Of the drivers who started 16th or lower at Monza 2023, who finished best?"
+sql = """
+SELECT d.name_acronym FROM session_results r JOIN starting_grid g ON g.session_key = r.session_key AND g.driver_number = r.driver_number JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2023 AND m.meeting_name = 'Italian Grand Prix' AND g.position >= 16 AND r.position IS NOT NULL ORDER BY r.position LIMIT 1
+"""
+
+[[question]]
+id = "results.16"
+category = "results"
+difficulty = "medium"
+question = "the three best teams on points at the 2026 Japanese Grand Prix?"
+sql = """
+SELECT d.team_name, SUM(r.points) AS points FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2026 AND m.meeting_name = 'Japanese Grand Prix' GROUP BY d.team_name ORDER BY points DESC, d.team_name LIMIT 3
+"""
+
+[[question]]
+id = "results.17"
+category = "results"
+difficulty = "hard"
+question = "Which drivers beat their team-mate at the 2025 Monaco Grand Prix?"
+sql = """
+WITH ranked AS (SELECT d.name_acronym, d.team_name, r.position, ROW_NUMBER() OVER (PARTITION BY d.team_name ORDER BY r.position NULLS LAST) AS team_rank, COUNT(*) OVER (PARTITION BY d.team_name) AS drivers FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name = 'Monaco Grand Prix') SELECT name_acronym FROM ranked WHERE team_rank = 1 AND drivers = 2 AND position IS NOT NULL ORDER BY name_acronym
+"""
+note = "Teams with two drivers; the better finisher beat the other (a classified finish beats a retirement)."
+
+[[question]]
+id = "results.18"
+category = "results"
+difficulty = "easy"
+question = "How many drivers weren't classified in Monaco in 2023?"
+sql = """
+SELECT COUNT(*) AS not_classified FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2023 AND m.meeting_name = 'Monaco Grand Prix' AND r.position IS NULL
+"""
+
+[[question]]
+id = "results.19"
+category = "results"
+difficulty = "medium"
+question = "Where did the two Mercedes drivers finish at Monza in 2025?"
+sql = """
+SELECT d.name_acronym, r.position FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name = 'Italian Grand Prix' AND d.team_name = 'Mercedes' ORDER BY r.position NULLS LAST, d.name_acronym
+"""
+
+[[question]]
+id = "results.20"
+category = "results"
+difficulty = "medium"
+question = "Which Japanese GP of 2023 to 2026 had the smallest winning margin, and how small?"
+sql = """
+SELECT m.year, r.gap_to_leader_s FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.meeting_name = 'Japanese Grand Prix' AND r.position = 2 AND r.gap_to_leader_s IS NOT NULL ORDER BY r.gap_to_leader_s LIMIT 1
+"""
+note = "Margin = second place's gap to the winner."
+
+[[question]]
+id = "grid.01"
+category = "grid"
+difficulty = "easy"
+question = "pole position at suzuka 2024?"
+sql = """
+SELECT d.name_acronym FROM starting_grid g JOIN sessions s ON s.session_key = g.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = g.session_key AND d.driver_number = g.driver_number WHERE s.session_name = 'Race' AND m.year = 2024 AND m.meeting_name = 'Japanese Grand Prix' AND g.position = 1
+"""
+
+[[question]]
+id = "grid.02"
+category = "grid"
+difficulty = "easy"
+question = "Who lined up on the front row in Las Vegas 2025?"
+sql = """
+SELECT g.position, d.name_acronym FROM starting_grid g JOIN sessions s ON s.session_key = g.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = g.session_key AND d.driver_number = g.driver_number WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name = 'Las Vegas Grand Prix' AND g.position <= 2 ORDER BY g.position
+"""
+
+[[question]]
+id = "grid.03"
+category = "grid"
+difficulty = "medium"
+question = "Did the pole-sitter go on to win the 2023 Italian Grand Prix?"
+sql = """
+SELECT (r.position = 1) AS pole_sitter_won FROM starting_grid g JOIN session_results r ON r.session_key = g.session_key AND r.driver_number = g.driver_number JOIN sessions s ON s.session_key = g.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2023 AND m.meeting_name = 'Italian Grand Prix' AND g.position = 1
+"""
+
+[[question]]
+id = "grid.04"
+category = "grid"
+difficulty = "easy"
+question = "Who started from the back of the grid at Monaco 2026?"
+sql = """
+SELECT d.name_acronym FROM starting_grid g JOIN sessions s ON s.session_key = g.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = g.session_key AND d.driver_number = g.driver_number WHERE s.session_name = 'Race' AND m.year = 2026 AND m.meeting_name = 'Monaco Grand Prix' AND g.position = (SELECT MAX(g2.position) FROM starting_grid g2 WHERE g2.session_key = g.session_key)
+"""
+
+[[question]]
+id = "grid.05"
+category = "grid"
+difficulty = "medium"
+question = "How many places did the 2024 Las Vegas winner make up from where he started?"
+sql = """
+SELECT g.position - r.position AS places_gained FROM session_results r JOIN starting_grid g ON g.session_key = r.session_key AND g.driver_number = r.driver_number JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2024 AND m.meeting_name = 'Las Vegas Grand Prix' AND r.position = 1
+"""
+
+[[question]]
+id = "grid.06"
+category = "grid"
+difficulty = "hard"
+question = "Which drivers finished more than five places lower than they started at Monza in 2025?"
+sql = """
+SELECT d.name_acronym FROM session_results r JOIN starting_grid g ON g.session_key = r.session_key AND g.driver_number = r.driver_number JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name = 'Italian Grand Prix' AND r.position - g.position > 5 ORDER BY d.name_acronym
+"""
+note = "Classified finishers only (a retirement has no finishing position)."
+
+[[question]]
+id = "grid.07"
+category = "grid"
+difficulty = "easy"
+question = "What lap time put someone on pole for the 2026 Italian GP?"
+sql = """
+SELECT g.quali_lap_duration FROM starting_grid g JOIN sessions s ON s.session_key = g.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2026 AND m.meeting_name = 'Italian Grand Prix' AND g.position = 1
+"""
+
+[[question]]
+id = "grid.08"
+category = "grid"
+difficulty = "medium"
+question = "By how many seconds was pole faster than second on the grid for the 2023 Japanese Grand Prix?"
+sql = """
+SELECT MAX(g.quali_lap_duration) FILTER (WHERE g.position = 2) - MAX(g.quali_lap_duration) FILTER (WHERE g.position = 1) AS gap_s FROM starting_grid g JOIN sessions s ON s.session_key = g.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2023 AND m.meeting_name = 'Japanese Grand Prix'
+"""
+
+[[question]]
+id = "grid.09"
+category = "grid"
+difficulty = "medium"
+question = "which williams driver started higher at monaco 2025"
+sql = """
+SELECT d.name_acronym FROM starting_grid g JOIN sessions s ON s.session_key = g.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = g.session_key AND d.driver_number = g.driver_number WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name = 'Monaco Grand Prix' AND d.team_name = 'Williams' ORDER BY g.position LIMIT 1
+"""
+
+[[question]]
+id = "grid.10"
+category = "grid"
+difficulty = "hard"
+question = "On average, where did the top three finishers start at Las Vegas 2023? One decimal please."
+sql = """
+SELECT ROUND(AVG(g.position), 1) AS average_grid FROM session_results r JOIN starting_grid g ON g.session_key = r.session_key AND g.driver_number = r.driver_number JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2023 AND m.meeting_name = 'Las Vegas Grand Prix' AND r.position <= 3
+"""
+
+[[question]]
+id = "pace.01"
+category = "pace"
+difficulty = "easy"
+question = "who had the quickest lap in vegas 2024"
+sql = """
+SELECT d.name_acronym FROM laps l JOIN sessions s ON s.session_key = l.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = l.session_key AND d.driver_number = l.driver_number WHERE s.session_name = 'Race' AND m.year = 2024 AND m.meeting_name = 'Las Vegas Grand Prix' AND l.lap_duration IS NOT NULL ORDER BY l.lap_duration, l.lap_number LIMIT 1
+"""
+
+[[question]]
+id = "pace.02"
+category = "pace"
+difficulty = "medium"
+question = "The five fastest laps of the 2025 Italian Grand Prix - who, which lap, what time?"
+sql = """
+SELECT d.name_acronym, l.lap_number, l.lap_duration FROM laps l JOIN sessions s ON s.session_key = l.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = l.session_key AND d.driver_number = l.driver_number WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name = 'Italian Grand Prix' AND l.lap_duration IS NOT NULL ORDER BY l.lap_duration, d.name_acronym, l.lap_number LIMIT 5
+"""
+
+[[question]]
+id = "pace.03"
+category = "pace"
+difficulty = "medium"
+question = "Hamilton's slowest racing lap at Suzuka 2025, not counting lap 1 or laps in and out of the pits"
+sql = """
+SELECT MAX(l.lap_duration) AS slowest_lap_s FROM laps l JOIN sessions s ON s.session_key = l.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = l.session_key AND d.driver_number = l.driver_number WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name = 'Japanese Grand Prix' AND d.name_acronym = 'HAM' AND l.lap_number > 1 AND NOT l.is_pit_in_lap AND NOT l.is_pit_out_lap
+"""
+
+[[question]]
+id = "pace.04"
+category = "pace"
+difficulty = "easy"
+question = "How many laps was Max out front at Monaco 2023?"
+sql = """
+SELECT COUNT(*) AS laps_led FROM laps l JOIN sessions s ON s.session_key = l.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = l.session_key AND d.driver_number = l.driver_number WHERE s.session_name = 'Race' AND m.year = 2023 AND m.meeting_name = 'Monaco Grand Prix' AND d.name_acronym = 'VER' AND l.position = 1
+"""
+
+[[question]]
+id = "pace.05"
+category = "pace"
+difficulty = "hard"
+question = "Which drivers led at least one lap at Monza in 2024?"
+sql = """
+SELECT DISTINCT d.name_acronym FROM laps l JOIN sessions s ON s.session_key = l.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = l.session_key AND d.driver_number = l.driver_number WHERE s.session_name = 'Race' AND m.year = 2024 AND m.meeting_name = 'Italian Grand Prix' AND l.position = 1 ORDER BY d.name_acronym
+"""
+
+[[question]]
+id = "pace.06"
+category = "pace"
+difficulty = "easy"
+question = "Top speed anyone hit through the speed trap in Las Vegas 2025?"
+sql = """
+SELECT MAX(l.st_speed) AS top_speed_kmh FROM laps l JOIN sessions s ON s.session_key = l.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name = 'Las Vegas Grand Prix'
+"""
+
+[[question]]
+id = "pace.07"
+category = "pace"
+difficulty = "medium"
+question = "who was quickest through the speed trap at monza 2023 and how quick"
+sql = """
+SELECT d.name_acronym, MAX(l.st_speed) AS top_speed_kmh FROM laps l JOIN sessions s ON s.session_key = l.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = l.session_key AND d.driver_number = l.driver_number WHERE s.session_name = 'Race' AND m.year = 2023 AND m.meeting_name = 'Italian Grand Prix' AND l.st_speed IS NOT NULL GROUP BY d.name_acronym ORDER BY top_speed_kmh DESC, d.name_acronym LIMIT 1
+"""
+
+[[question]]
+id = "pace.08"
+category = "pace"
+difficulty = "medium"
+question = "Norris vs Piastri, best lap each at the 2025 Japanese Grand Prix"
+sql = """
+SELECT d.name_acronym, MIN(l.lap_duration) AS best_lap_s FROM laps l JOIN sessions s ON s.session_key = l.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = l.session_key AND d.driver_number = l.driver_number WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name = 'Japanese Grand Prix' AND d.name_acronym IN ('NOR', 'PIA') GROUP BY d.name_acronym ORDER BY d.name_acronym
+"""
+
+[[question]]
+id = "pace.09"
+category = "pace"
+difficulty = "medium"
+question = "Leclerc's average lap time over laps 2 to 20 at Monaco 2024, to three decimals"
+sql = """
+SELECT ROUND(AVG(l.lap_duration), 3) AS average_lap_s FROM laps l JOIN sessions s ON s.session_key = l.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = l.session_key AND d.driver_number = l.driver_number WHERE s.session_name = 'Race' AND m.year = 2024 AND m.meeting_name = 'Monaco Grand Prix' AND d.name_acronym = 'LEC' AND l.lap_number BETWEEN 2 AND 20
+"""
+
+[[question]]
+id = "pace.10"
+category = "pace"
+difficulty = "hard"
+question = "On how many laps did Verstappen go under 1:36 in the 2026 Las Vegas race?"
+sql = """
+SELECT COUNT(*) AS laps FROM laps l JOIN sessions s ON s.session_key = l.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = l.session_key AND d.driver_number = l.driver_number WHERE s.session_name = 'Race' AND m.year = 2026 AND m.meeting_name = 'Las Vegas Grand Prix' AND d.name_acronym = 'VER' AND l.lap_duration < 96
+"""
+note = "1:36 = 96 seconds."
+
+[[question]]
+id = "pace.11"
+category = "pace"
+difficulty = "medium"
+question = "Best middle sector at Suzuka in 2024 - whose was it?"
+sql = """
+SELECT d.name_acronym FROM laps l JOIN sessions s ON s.session_key = l.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = l.session_key AND d.driver_number = l.driver_number WHERE s.session_name = 'Race' AND m.year = 2024 AND m.meeting_name = 'Japanese Grand Prix' AND l.sector_2 IS NOT NULL ORDER BY l.sector_2, l.lap_number LIMIT 1
+"""
+
+[[question]]
+id = "pace.12"
+category = "pace"
+difficulty = "hard"
+question = "Where was Russell running at half distance of the 2025 Italian Grand Prix?"
+sql = """
+SELECT l.position FROM laps l JOIN sessions s ON s.session_key = l.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = l.session_key AND d.driver_number = l.driver_number WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name = 'Italian Grand Prix' AND d.name_acronym = 'RUS' AND l.lap_number = (SELECT MAX(l2.lap_number) / 2 FROM laps l2 WHERE l2.session_key = l.session_key)
+"""
+note = "Half distance = the race's last lap number divided by two, rounded down."
+
+[[question]]
+id = "pace.13"
+category = "pace"
+difficulty = "hard"
+question = "Who made up the most places on the opening lap at Monaco 2026?"
+sql = """
+SELECT d.name_acronym FROM laps l JOIN starting_grid g ON g.session_key = l.session_key AND g.driver_number = l.driver_number JOIN sessions s ON s.session_key = l.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = l.session_key AND d.driver_number = l.driver_number WHERE s.session_name = 'Race' AND m.year = 2026 AND m.meeting_name = 'Monaco Grand Prix' AND l.lap_number = 1 AND l.position IS NOT NULL ORDER BY g.position - l.position DESC, d.name_acronym LIMIT 1
+"""
+note = "Grid slot minus position at the end of lap 1."
+
+[[question]]
+id = "pace.14"
+category = "pace"
+difficulty = "medium"
+question = "How big was the gap from the leader to second place after 10 laps in Las Vegas 2024?"
+sql = """
+SELECT l.interval_s FROM laps l JOIN sessions s ON s.session_key = l.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2024 AND m.meeting_name = 'Las Vegas Grand Prix' AND l.lap_number = 10 AND l.position = 2
+"""
+
+[[question]]
+id = "pace.15"
+category = "pace"
+difficulty = "hard"
+question = "Who was the most consistent at Monza 2023? Lowest standard deviation of lap times, ignoring lap 1 and pit laps, for drivers with at least 40 of those laps."
+sql = """
+SELECT d.name_acronym FROM laps l JOIN sessions s ON s.session_key = l.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = l.session_key AND d.driver_number = l.driver_number WHERE s.session_name = 'Race' AND m.year = 2023 AND m.meeting_name = 'Italian Grand Prix' AND l.lap_number > 1 AND NOT l.is_pit_in_lap AND NOT l.is_pit_out_lap AND l.lap_duration IS NOT NULL GROUP BY d.name_acronym HAVING COUNT(*) >= 40 ORDER BY STDDEV_SAMP(l.lap_duration), d.name_acronym LIMIT 1
+"""
+
+[[question]]
+id = "pace.16"
+category = "pace"
+difficulty = "hard"
+question = "Did the winner of the 2025 Monaco Grand Prix also set the fastest lap?"
+sql = """
+SELECT (SELECT r.driver_number FROM session_results r WHERE r.session_key = s.session_key AND r.position = 1) = (SELECT l.driver_number FROM laps l WHERE l.session_key = s.session_key AND l.lap_duration IS NOT NULL ORDER BY l.lap_duration, l.lap_number LIMIT 1) AS winner_set_fastest_lap FROM sessions s JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name = 'Monaco Grand Prix'
+"""
+
+[[question]]
+id = "pace.17"
+category = "pace"
+difficulty = "medium"
+question = "average lap time of the whole field at suzuka 2026 without lap 1 and pit laps, 3 decimals"
+sql = """
+SELECT ROUND(AVG(l.lap_duration), 3) AS average_lap_s FROM laps l JOIN sessions s ON s.session_key = l.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2026 AND m.meeting_name = 'Japanese Grand Prix' AND l.lap_number > 1 AND NOT l.is_pit_in_lap AND NOT l.is_pit_out_lap
+"""
+
+[[question]]
+id = "pace.18"
+category = "pace"
+difficulty = "easy"
+question = "On which lap did Piastri set his best time at Monza 2024?"
+sql = """
+SELECT l.lap_number FROM laps l JOIN sessions s ON s.session_key = l.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = l.session_key AND d.driver_number = l.driver_number WHERE s.session_name = 'Race' AND m.year = 2024 AND m.meeting_name = 'Italian Grand Prix' AND d.name_acronym = 'PIA' AND l.lap_duration IS NOT NULL ORDER BY l.lap_duration, l.lap_number LIMIT 1
+"""
+
+[[question]]
+id = "pace.19"
+category = "pace"
+difficulty = "medium"
+question = "Rank the teams by their quickest lap in Las Vegas 2023"
+sql = """
+SELECT d.team_name, MIN(l.lap_duration) AS best_lap_s FROM laps l JOIN sessions s ON s.session_key = l.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = l.session_key AND d.driver_number = l.driver_number WHERE s.session_name = 'Race' AND m.year = 2023 AND m.meeting_name = 'Las Vegas Grand Prix' GROUP BY d.team_name ORDER BY best_lap_s, d.team_name
+"""
+
+[[question]]
+id = "pace.20"
+category = "pace"
+difficulty = "medium"
+question = "After lap 30 of the 2026 Japanese Grand Prix, who was in the top three?"
+sql = """
+SELECT l.position, d.name_acronym FROM laps l JOIN sessions s ON s.session_key = l.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = l.session_key AND d.driver_number = l.driver_number WHERE s.session_name = 'Race' AND m.year = 2026 AND m.meeting_name = 'Japanese Grand Prix' AND l.lap_number = 30 AND l.position <= 3 ORDER BY l.position
+"""
+
+[[question]]
+id = "pit_stops.01"
+category = "pit_stops"
+difficulty = "easy"
+question = "how many times did hamilton stop at monaco 2025"
+sql = """
+SELECT COUNT(*) AS stops FROM pit_stops p JOIN sessions s ON s.session_key = p.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = p.session_key AND d.driver_number = p.driver_number WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name = 'Monaco Grand Prix' AND d.name_acronym = 'HAM'
+"""
+
+[[question]]
+id = "pit_stops.02"
+category = "pit_stops"
+difficulty = "medium"
+question = "Who only stopped once at Monza in 2024?"
+sql = """
+SELECT d.name_acronym FROM pit_stops p JOIN sessions s ON s.session_key = p.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = p.session_key AND d.driver_number = p.driver_number WHERE s.session_name = 'Race' AND m.year = 2024 AND m.meeting_name = 'Italian Grand Prix' GROUP BY d.name_acronym HAVING COUNT(*) = 1 ORDER BY d.name_acronym
+"""
+
+[[question]]
+id = "pit_stops.03"
+category = "pit_stops"
+difficulty = "medium"
+question = "Longest time stationary in a single stop at Suzuka 2025 - who and how long?"
+sql = """
+SELECT d.name_acronym, p.stop_duration FROM pit_stops p JOIN sessions s ON s.session_key = p.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = p.session_key AND d.driver_number = p.driver_number WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name = 'Japanese Grand Prix' AND p.stop_duration IS NOT NULL ORDER BY p.stop_duration DESC, d.name_acronym LIMIT 1
+"""
+
+[[question]]
+id = "pit_stops.04"
+category = "pit_stops"
+difficulty = "medium"
+question = "What was Ferrari's average stationary time at the 2026 Italian Grand Prix? Three decimals."
+sql = """
+SELECT ROUND(AVG(p.stop_duration), 3) AS average_stop_s FROM pit_stops p JOIN sessions s ON s.session_key = p.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = p.session_key AND d.driver_number = p.driver_number WHERE s.session_name = 'Race' AND m.year = 2026 AND m.meeting_name = 'Italian Grand Prix' AND d.team_name = 'Ferrari'
+"""
+
+[[question]]
+id = "pit_stops.05"
+category = "pit_stops"
+difficulty = "hard"
+question = "Which team was quickest through the pit lane on average in Las Vegas 2024, counting teams with at least two stops?"
+sql = """
+SELECT d.team_name FROM pit_stops p JOIN sessions s ON s.session_key = p.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = p.session_key AND d.driver_number = p.driver_number WHERE s.session_name = 'Race' AND m.year = 2024 AND m.meeting_name = 'Las Vegas Grand Prix' AND p.lane_duration IS NOT NULL GROUP BY d.team_name HAVING COUNT(*) >= 2 ORDER BY AVG(p.lane_duration), d.team_name LIMIT 1
+"""
+
+[[question]]
+id = "pit_stops.06"
+category = "pit_stops"
+difficulty = "medium"
+question = "When was the first pit stop of the 2025 Japanese Grand Prix, and who made it?"
+sql = """
+SELECT d.name_acronym, p.lap_number FROM pit_stops p JOIN sessions s ON s.session_key = p.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = p.session_key AND d.driver_number = p.driver_number WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name = 'Japanese Grand Prix' AND p.lap_number = (SELECT MIN(p2.lap_number) FROM pit_stops p2 WHERE p2.session_key = p.session_key) ORDER BY d.name_acronym
+"""
+
+[[question]]
+id = "pit_stops.07"
+category = "pit_stops"
+difficulty = "medium"
+question = "Total pit lane time for Norris at Monza 2023?"
+sql = """
+SELECT SUM(p.lane_duration) AS pit_lane_s FROM pit_stops p JOIN sessions s ON s.session_key = p.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = p.session_key AND d.driver_number = p.driver_number WHERE s.session_name = 'Race' AND m.year = 2023 AND m.meeting_name = 'Italian Grand Prix' AND d.name_acronym = 'NOR'
+"""
+
+[[question]]
+id = "pit_stops.08"
+category = "pit_stops"
+difficulty = "easy"
+question = "How many stops did each team make in Monaco 2024?"
+sql = """
+SELECT d.team_name, COUNT(*) AS stops FROM pit_stops p JOIN sessions s ON s.session_key = p.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = p.session_key AND d.driver_number = p.driver_number WHERE s.session_name = 'Race' AND m.year = 2024 AND m.meeting_name = 'Monaco Grand Prix' GROUP BY d.team_name ORDER BY stops DESC, d.team_name
+"""
+
+[[question]]
+id = "pit_stops.09"
+category = "pit_stops"
+difficulty = "medium"
+question = "Which lap saw the most pit stops at the 2026 Las Vegas Grand Prix?"
+sql = """
+WITH per_lap AS (SELECT p.lap_number, COUNT(*) AS stops FROM pit_stops p JOIN sessions s ON s.session_key = p.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2026 AND m.meeting_name = 'Las Vegas Grand Prix' GROUP BY p.lap_number) SELECT lap_number FROM per_lap WHERE stops = (SELECT MAX(stops) FROM per_lap) ORDER BY lap_number
+"""
+note = "All laps tied for the most."
+
+[[question]]
+id = "pit_stops.10"
+category = "pit_stops"
+difficulty = "hard"
+question = "Did Verstappen make more pit stops than Leclerc at Suzuka in 2024?"
+sql = """
+SELECT COUNT(*) FILTER (WHERE d.name_acronym = 'VER') > COUNT(*) FILTER (WHERE d.name_acronym = 'LEC') AS more_stops FROM pit_stops p JOIN sessions s ON s.session_key = p.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = p.session_key AND d.driver_number = p.driver_number WHERE s.session_name = 'Race' AND m.year = 2024 AND m.meeting_name = 'Japanese Grand Prix'
+"""
+
+[[question]]
+id = "pit_stops.11"
+category = "pit_stops"
+difficulty = "hard"
+question = "The five quickest stationary times of the 2025 season's races, with driver and race"
+sql = """
+SELECT m.meeting_name, d.name_acronym, p.stop_duration FROM pit_stops p JOIN sessions s ON s.session_key = p.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = p.session_key AND d.driver_number = p.driver_number WHERE s.session_name = 'Race' AND m.year = 2025 AND p.stop_duration IS NOT NULL ORDER BY p.stop_duration, m.meeting_name, d.name_acronym LIMIT 5
+"""
+
+[[question]]
+id = "pit_stops.12"
+category = "pit_stops"
+difficulty = "hard"
+question = "How many pit stops were made while the safety car was out at Monaco 2025?"
+sql = """
+SELECT COUNT(*) AS stops_under_sc FROM pit_stops p JOIN sessions s ON s.session_key = p.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name = 'Monaco Grand Prix' AND EXISTS (SELECT 1 FROM safety_car_periods c WHERE c.session_key = p.session_key AND c.kind = 'SC' AND p.lap_number BETWEEN c.start_lap AND c.end_lap)
+"""
+note = "Safety car only, not the VSC."
+
+[[question]]
+id = "pit_stops.13"
+category = "pit_stops"
+difficulty = "hard"
+question = "Who waited longest before making their first stop at Monza 2026?"
+sql = """
+SELECT d.name_acronym FROM pit_stops p JOIN sessions s ON s.session_key = p.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = p.session_key AND d.driver_number = p.driver_number WHERE s.session_name = 'Race' AND m.year = 2026 AND m.meeting_name = 'Italian Grand Prix' GROUP BY d.name_acronym ORDER BY MIN(p.lap_number) DESC, d.name_acronym LIMIT 1
+"""
+
+[[question]]
+id = "pit_stops.14"
+category = "pit_stops"
+difficulty = "hard"
+question = "Average number of stops per driver at the 2023 Las Vegas Grand Prix, two decimals"
+sql = """
+SELECT ROUND((SELECT COUNT(*) FROM pit_stops p WHERE p.session_key = s.session_key)::numeric / NULLIF((SELECT COUNT(*) FROM session_results r WHERE r.session_key = s.session_key), 0), 2) AS stops_per_driver FROM sessions s JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2023 AND m.meeting_name = 'Las Vegas Grand Prix'
+"""
+note = "Every driver in the results, stopped or not."
+
+[[question]]
+id = "tyres.01"
+category = "tyres"
+difficulty = "medium"
+question = "What tyre did the 2024 Monaco winner start on?"
+sql = """
+SELECT t.compound FROM stints t JOIN session_results r ON r.session_key = t.session_key AND r.driver_number = t.driver_number JOIN sessions s ON s.session_key = t.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2024 AND m.meeting_name = 'Monaco Grand Prix' AND r.position = 1 AND t.stint_number = 1
+"""
+
+[[question]]
+id = "tyres.02"
+category = "tyres"
+difficulty = "easy"
+question = "How many drivers started on hards at Monza 2025?"
+sql = """
+SELECT COUNT(*) AS drivers FROM stints t JOIN sessions s ON s.session_key = t.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name = 'Italian Grand Prix' AND t.stint_number = 1 AND t.compound = 'HARD'
+"""
+
+[[question]]
+id = "tyres.03"
+category = "tyres"
+difficulty = "medium"
+question = "Which compounds got used at Suzuka 2026 and by how many drivers each?"
+sql = """
+SELECT t.compound, COUNT(DISTINCT t.driver_number) AS drivers FROM stints t JOIN sessions s ON s.session_key = t.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2026 AND m.meeting_name = 'Japanese Grand Prix' GROUP BY t.compound ORDER BY drivers DESC, t.compound
+"""
+
+[[question]]
+id = "tyres.04"
+category = "tyres"
+difficulty = "hard"
+question = "Longest run on the medium tyre in Las Vegas 2023 - who, and how many laps?"
+sql = """
+SELECT d.name_acronym, t.lap_end - t.lap_start + 1 AS laps FROM stints t JOIN sessions s ON s.session_key = t.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = t.session_key AND d.driver_number = t.driver_number WHERE s.session_name = 'Race' AND m.year = 2023 AND m.meeting_name = 'Las Vegas Grand Prix' AND t.compound = 'MEDIUM' AND t.lap_end IS NOT NULL AND t.lap_start IS NOT NULL ORDER BY laps DESC, d.name_acronym LIMIT 1
+"""
+
+[[question]]
+id = "tyres.05"
+category = "tyres"
+difficulty = "easy"
+question = "what was russell's tyre strategy at monaco 2025"
+sql = """
+SELECT t.compound FROM stints t JOIN sessions s ON s.session_key = t.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = t.session_key AND d.driver_number = t.driver_number WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name = 'Monaco Grand Prix' AND d.name_acronym = 'RUS' ORDER BY t.stint_number
+"""
+note = "The compounds in stint order."
+
+[[question]]
+id = "tyres.06"
+category = "tyres"
+difficulty = "easy"
+question = "Did anyone run inters or full wets at the 2023 Japanese Grand Prix?"
+sql = """
+SELECT COUNT(*) > 0 AS wet_tyres_used FROM stints t JOIN sessions s ON s.session_key = t.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2023 AND m.meeting_name = 'Japanese Grand Prix' AND t.compound IN ('INTERMEDIATE', 'WET')
+"""
+
+[[question]]
+id = "tyres.07"
+category = "tyres"
+difficulty = "medium"
+question = "How old were Leclerc's tyres when he started his second stint at Monza 2024?"
+sql = """
+SELECT t.tyre_age_at_start FROM stints t JOIN sessions s ON s.session_key = t.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = t.session_key AND d.driver_number = t.driver_number WHERE s.session_name = 'Race' AND m.year = 2024 AND m.meeting_name = 'Italian Grand Prix' AND d.name_acronym = 'LEC' AND t.stint_number = 2
+"""
+
+[[question]]
+id = "tyres.08"
+category = "tyres"
+difficulty = "hard"
+question = "Who finished the 2026 Italian Grand Prix on softs?"
+sql = """
+SELECT d.name_acronym FROM stints t JOIN session_results r ON r.session_key = t.session_key AND r.driver_number = t.driver_number JOIN sessions s ON s.session_key = t.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = t.session_key AND d.driver_number = t.driver_number WHERE s.session_name = 'Race' AND m.year = 2026 AND m.meeting_name = 'Italian Grand Prix' AND r.position IS NOT NULL AND t.compound = 'SOFT' AND t.stint_number = (SELECT MAX(t2.stint_number) FROM stints t2 WHERE t2.session_key = t.session_key AND t2.driver_number = t.driver_number) ORDER BY d.name_acronym
+"""
+note = "Classified finishers whose last stint was on softs."
+
+[[question]]
+id = "tyres.09"
+category = "tyres"
+difficulty = "medium"
+question = "Average length of a stint on the hard tyre at Las Vegas 2025, one decimal"
+sql = """
+SELECT ROUND(AVG(t.lap_end - t.lap_start + 1), 1) AS average_laps FROM stints t JOIN sessions s ON s.session_key = t.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name = 'Las Vegas Grand Prix' AND t.compound = 'HARD'
+"""
+
+[[question]]
+id = "tyres.10"
+category = "tyres"
+difficulty = "medium"
+question = "Which drivers did a one-stop race at Suzuka 2024?"
+sql = """
+SELECT d.name_acronym FROM stints t JOIN sessions s ON s.session_key = t.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = t.session_key AND d.driver_number = t.driver_number WHERE s.session_name = 'Race' AND m.year = 2024 AND m.meeting_name = 'Japanese Grand Prix' GROUP BY d.name_acronym HAVING COUNT(*) = 2 ORDER BY d.name_acronym
+"""
+note = "One stop = exactly two stints."
+
+[[question]]
+id = "tyres.11"
+category = "tyres"
+difficulty = "medium"
+question = "How many laps did Hamilton do on softs altogether at Monaco 2026?"
+sql = """
+SELECT SUM(t.lap_end - t.lap_start + 1) AS laps FROM stints t JOIN sessions s ON s.session_key = t.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = t.session_key AND d.driver_number = t.driver_number WHERE s.session_name = 'Race' AND m.year = 2026 AND m.meeting_name = 'Monaco Grand Prix' AND d.name_acronym = 'HAM' AND t.compound = 'SOFT'
+"""
+
+[[question]]
+id = "tyres.12"
+category = "tyres"
+difficulty = "medium"
+question = "Which team went through the most sets of mediums at Monza 2023?"
+sql = """
+SELECT d.team_name FROM stints t JOIN sessions s ON s.session_key = t.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = t.session_key AND d.driver_number = t.driver_number WHERE s.session_name = 'Race' AND m.year = 2023 AND m.meeting_name = 'Italian Grand Prix' AND t.compound = 'MEDIUM' GROUP BY d.team_name ORDER BY COUNT(*) DESC, d.team_name LIMIT 1
+"""
+note = "Each stint is a set."
+
+[[question]]
+id = "tyres.13"
+category = "tyres"
+difficulty = "medium"
+question = "Who started the 2025 Las Vegas Grand Prix on a used set?"
+sql = """
+SELECT d.name_acronym FROM stints t JOIN sessions s ON s.session_key = t.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = t.session_key AND d.driver_number = t.driver_number WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name = 'Las Vegas Grand Prix' AND t.stint_number = 1 AND t.tyre_age_at_start > 0 ORDER BY d.name_acronym
+"""
+
+[[question]]
+id = "tyres.14"
+category = "tyres"
+difficulty = "hard"
+question = "Most laps anyone got out of one set of softs in a 2024 race?"
+sql = """
+SELECT MAX(t.lap_end - t.lap_start + 1) AS laps FROM stints t JOIN sessions s ON s.session_key = t.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2024 AND t.compound = 'SOFT'
+"""
+
+[[question]]
+id = "neutralisations.01"
+category = "neutralisations"
+difficulty = "easy"
+question = "how many times did the safety car come out in monaco 2023"
+sql = """
+SELECT COUNT(*) AS safety_cars FROM safety_car_periods c JOIN sessions s ON s.session_key = c.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2023 AND m.meeting_name = 'Monaco Grand Prix' AND c.kind = 'SC'
+"""
+note = "Full safety car only."
+
+[[question]]
+id = "neutralisations.02"
+category = "neutralisations"
+difficulty = "medium"
+question = "How many laps in total were run under the safety car or VSC at the 2024 Las Vegas Grand Prix?"
+sql = """
+SELECT COALESCE(SUM(c.end_lap - c.start_lap + 1), 0) AS neutralised_laps FROM safety_car_periods c JOIN sessions s ON s.session_key = c.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2024 AND m.meeting_name = 'Las Vegas Grand Prix'
+"""
+
+[[question]]
+id = "neutralisations.03"
+category = "neutralisations"
+difficulty = "hard"
+question = "Which 2025 race had the most safety car periods?"
+sql = """
+SELECT m.meeting_name FROM safety_car_periods c JOIN sessions s ON s.session_key = c.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2025 AND c.kind = 'SC' GROUP BY m.meeting_name HAVING COUNT(*) = (SELECT MAX(n) FROM (SELECT COUNT(*) AS n FROM safety_car_periods c2 JOIN sessions s2 ON s2.session_key = c2.session_key JOIN meetings m2 ON m2.meeting_key = s2.meeting_key WHERE s2.session_name = 'Race' AND m2.year = 2025 AND c2.kind = 'SC' GROUP BY m2.meeting_name) x) ORDER BY m.meeting_name
+"""
+note = "All races tied for the most."
+
+[[question]]
+id = "neutralisations.04"
+category = "neutralisations"
+difficulty = "easy"
+question = "Was the 2026 Monaco Grand Prix red-flagged?"
+sql = """
+SELECT COUNT(*) > 0 AS red_flag FROM race_control c JOIN sessions s ON s.session_key = c.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2026 AND m.meeting_name = 'Monaco Grand Prix' AND c.flag = 'RED'
+"""
+
+[[question]]
+id = "neutralisations.05"
+category = "neutralisations"
+difficulty = "hard"
+question = "Which 2024 races got through without a single safety car or VSC?"
+sql = """
+SELECT m.meeting_name FROM sessions s JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2024 AND NOT EXISTS (SELECT 1 FROM safety_car_periods c WHERE c.session_key = s.session_key) ORDER BY m.date_start
+"""
+
+[[question]]
+id = "neutralisations.06"
+category = "neutralisations"
+difficulty = "medium"
+question = "How many virtual safety cars were there across all of 2023's races?"
+sql = """
+SELECT COUNT(*) AS vsc_periods FROM safety_car_periods c JOIN sessions s ON s.session_key = c.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2023 AND c.kind = 'VSC'
+"""
+
+[[question]]
+id = "neutralisations.07"
+category = "neutralisations"
+difficulty = "hard"
+question = "Of Monaco, Monza, Suzuka and Las Vegas in 2025, which race had the most laps behind a safety car or VSC?"
+sql = """
+SELECT m.meeting_name FROM safety_car_periods c JOIN sessions s ON s.session_key = c.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name IN ('Monaco Grand Prix', 'Italian Grand Prix', 'Japanese Grand Prix', 'Las Vegas Grand Prix') GROUP BY m.meeting_name ORDER BY SUM(c.end_lap - c.start_lap + 1) DESC, m.meeting_name LIMIT 1
+"""
+
+[[question]]
+id = "neutralisations.08"
+category = "neutralisations"
+difficulty = "hard"
+question = "Did Verstappen pit under a safety car or VSC at the 2024 Italian Grand Prix?"
+sql = """
+SELECT COUNT(*) > 0 AS pitted_under_neutralisation FROM pit_stops p JOIN sessions s ON s.session_key = p.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = p.session_key AND d.driver_number = p.driver_number WHERE s.session_name = 'Race' AND m.year = 2024 AND m.meeting_name = 'Italian Grand Prix' AND d.name_acronym = 'VER' AND EXISTS (SELECT 1 FROM safety_car_periods c WHERE c.session_key = p.session_key AND p.lap_number BETWEEN c.start_lap AND c.end_lap)
+"""
+
+[[question]]
+id = "flags.01"
+category = "flags"
+difficulty = "easy"
+question = "How many blue flags were waved in total at Monaco 2025?"
+sql = """
+SELECT COUNT(*) AS blue_flags FROM race_control c JOIN sessions s ON s.session_key = c.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name = 'Monaco Grand Prix' AND c.flag = 'BLUE'
+"""
+
+[[question]]
+id = "flags.02"
+category = "flags"
+difficulty = "medium"
+question = "Who saw the most blue flags in Las Vegas 2023?"
+sql = """
+SELECT d.name_acronym FROM race_control c JOIN sessions s ON s.session_key = c.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = c.session_key AND d.driver_number = c.driver_number WHERE s.session_name = 'Race' AND m.year = 2023 AND m.meeting_name = 'Las Vegas Grand Prix' AND c.flag = 'BLUE' GROUP BY d.name_acronym ORDER BY COUNT(*) DESC, d.name_acronym LIMIT 1
+"""
+
+[[question]]
+id = "flags.03"
+category = "flags"
+difficulty = "easy"
+question = "Any yellow flags on lap 1 of the 2026 Japanese Grand Prix?"
+sql = """
+SELECT COUNT(*) > 0 AS yellow_on_lap_1 FROM race_control c JOIN sessions s ON s.session_key = c.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2026 AND m.meeting_name = 'Japanese Grand Prix' AND c.lap_number = 1 AND c.flag IN ('YELLOW', 'DOUBLE YELLOW')
+"""
+
+[[question]]
+id = "flags.04"
+category = "flags"
+difficulty = "medium"
+question = "How many race control messages mentioned a penalty at Monza 2024?"
+sql = """
+SELECT COUNT(*) AS penalty_messages FROM race_control c JOIN sessions s ON s.session_key = c.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2024 AND m.meeting_name = 'Italian Grand Prix' AND c.message ILIKE '%penalty%'
+"""
+
+[[question]]
+id = "flags.05"
+category = "flags"
+difficulty = "medium"
+question = "How many messages from race control were about investigations at the 2024 Monaco Grand Prix?"
+sql = """
+SELECT COUNT(*) AS investigation_messages FROM race_control c JOIN sessions s ON s.session_key = c.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2024 AND m.meeting_name = 'Monaco Grand Prix' AND c.message ILIKE '%investigat%'
+"""
+
+[[question]]
+id = "flags.06"
+category = "flags"
+difficulty = "medium"
+question = "On how many different laps did double yellows come out in Las Vegas 2025?"
+sql = """
+SELECT COUNT(DISTINCT c.lap_number) AS laps FROM race_control c JOIN sessions s ON s.session_key = c.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name = 'Las Vegas Grand Prix' AND c.flag = 'DOUBLE YELLOW'
+"""
+
+[[question]]
+id = "weather.01"
+category = "weather"
+difficulty = "easy"
+question = "How hot did the track get at Monza in 2023?"
+sql = """
+SELECT MAX(w.track_temperature) AS max_track_c FROM weather w JOIN sessions s ON s.session_key = w.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2023 AND m.meeting_name = 'Italian Grand Prix'
+"""
+
+[[question]]
+id = "weather.02"
+category = "weather"
+difficulty = "easy"
+question = "Coolest air temperature during the 2024 Las Vegas race?"
+sql = """
+SELECT MIN(w.air_temperature) AS min_air_c FROM weather w JOIN sessions s ON s.session_key = w.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2024 AND m.meeting_name = 'Las Vegas Grand Prix'
+"""
+
+[[question]]
+id = "weather.03"
+category = "weather"
+difficulty = "easy"
+question = "was it raining at any point at suzuka 2025"
+sql = """
+SELECT BOOL_OR(w.rainfall) AS rained FROM weather w JOIN sessions s ON s.session_key = w.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name = 'Japanese Grand Prix'
+"""
+
+[[question]]
+id = "weather.04"
+category = "weather"
+difficulty = "easy"
+question = "Average humidity at Monaco 2026, to one decimal"
+sql = """
+SELECT ROUND(AVG(w.humidity), 1) AS humidity_pct FROM weather w JOIN sessions s ON s.session_key = w.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2026 AND m.meeting_name = 'Monaco Grand Prix'
+"""
+
+[[question]]
+id = "weather.05"
+category = "weather"
+difficulty = "medium"
+question = "Which 2025 race had the hottest track?"
+sql = """
+SELECT m.meeting_name FROM weather w JOIN sessions s ON s.session_key = w.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2025 GROUP BY m.meeting_name ORDER BY MAX(w.track_temperature) DESC, m.meeting_name LIMIT 1
+"""
+
+[[question]]
+id = "weather.06"
+category = "weather"
+difficulty = "medium"
+question = "Which races in 2024 had some rain?"
+sql = """
+SELECT m.meeting_name FROM weather w JOIN sessions s ON s.session_key = w.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2024 GROUP BY m.meeting_name, m.date_start HAVING BOOL_OR(w.rainfall) ORDER BY m.date_start
+"""
+
+[[question]]
+id = "weather.07"
+category = "weather"
+difficulty = "easy"
+question = "Strongest wind measured during the 2023 Las Vegas Grand Prix?"
+sql = """
+SELECT MAX(w.wind_speed) AS max_wind_ms FROM weather w JOIN sessions s ON s.session_key = w.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2023 AND m.meeting_name = 'Las Vegas Grand Prix'
+"""
+
+[[question]]
+id = "weather.08"
+category = "weather"
+difficulty = "hard"
+question = "How much did the track temperature change from the first reading to the last at the 2026 Las Vegas Grand Prix?"
+sql = """
+SELECT (SELECT w.track_temperature FROM weather w JOIN sessions s ON s.session_key = w.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2026 AND m.meeting_name = 'Las Vegas Grand Prix' ORDER BY w.date DESC LIMIT 1) - (SELECT w.track_temperature FROM weather w JOIN sessions s ON s.session_key = w.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2026 AND m.meeting_name = 'Las Vegas Grand Prix' ORDER BY w.date LIMIT 1) AS change_c
+"""
+note = "Last reading minus first: negative means it cooled."
+
+[[question]]
+id = "season.01"
+category = "season"
+difficulty = "medium"
+question = "Who won the most races in 2024?"
+sql = """
+SELECT d.name_acronym FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2024 AND r.position = 1 GROUP BY d.name_acronym ORDER BY COUNT(*) DESC, d.name_acronym LIMIT 1
+"""
+
+[[question]]
+id = "season.02"
+category = "season"
+difficulty = "medium"
+question = "How many different drivers won a race in 2025?"
+sql = """
+SELECT COUNT(DISTINCT d.name_acronym) AS winners FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2025 AND r.position = 1
+"""
+
+[[question]]
+id = "season.03"
+category = "season"
+difficulty = "medium"
+question = "Which team won the most Grands Prix in 2023?"
+sql = """
+SELECT d.team_name FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2023 AND r.position = 1 GROUP BY d.team_name ORDER BY COUNT(*) DESC, d.team_name LIMIT 1
+"""
+
+[[question]]
+id = "season.04"
+category = "season"
+difficulty = "medium"
+question = "Top five drivers on Grand Prix points in 2026"
+sql = """
+SELECT d.name_acronym, SUM(r.points) AS points FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2026 GROUP BY d.name_acronym ORDER BY points DESC, d.name_acronym LIMIT 5
+"""
+note = "Race points only (no sprints)."
+
+[[question]]
+id = "season.05"
+category = "season"
+difficulty = "easy"
+question = "how many podiums did lewis get in 2024"
+sql = """
+SELECT COUNT(*) AS podiums FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2024 AND d.name_acronym = 'HAM' AND r.position <= 3
+"""
+
+[[question]]
+id = "season.06"
+category = "season"
+difficulty = "medium"
+question = "How many times did Norris start a 2025 race from pole?"
+sql = """
+SELECT COUNT(*) AS poles FROM starting_grid g JOIN sessions s ON s.session_key = g.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = g.session_key AND d.driver_number = g.driver_number WHERE s.session_name = 'Race' AND m.year = 2025 AND d.name_acronym = 'NOR' AND g.position = 1
+"""
+
+[[question]]
+id = "season.07"
+category = "season"
+difficulty = "hard"
+question = "Who scored points in every single race of 2023?"
+sql = """
+SELECT d.name_acronym FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2023 GROUP BY d.name_acronym HAVING COUNT(*) FILTER (WHERE r.points > 0) = (SELECT COUNT(*) FROM sessions s2 JOIN meetings m2 ON m2.meeting_key = s2.meeting_key WHERE s2.session_name = 'Race' AND m2.year = 2023) ORDER BY d.name_acronym
+"""
+
+[[question]]
+id = "season.08"
+category = "season"
+difficulty = "hard"
+question = "Which drivers won from pole in 2024, and how many times?"
+sql = """
+SELECT d.name_acronym, COUNT(*) AS wins_from_pole FROM session_results r JOIN starting_grid g ON g.session_key = r.session_key AND g.driver_number = r.driver_number JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2024 AND r.position = 1 AND g.position = 1 GROUP BY d.name_acronym ORDER BY wins_from_pole DESC, d.name_acronym
+"""
+
+[[question]]
+id = "season.09"
+category = "season"
+difficulty = "hard"
+question = "What was the average winning margin in 2025, in seconds to three decimals?"
+sql = """
+SELECT ROUND(AVG(r.gap_to_leader_s), 3) AS average_margin_s FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2025 AND r.position = 2
+"""
+note = "Second place's gap to the winner, over the races where it is recorded."
+
+[[question]]
+id = "season.10"
+category = "season"
+difficulty = "easy"
+question = "How many DNFs did Williams have over the 2026 season?"
+sql = """
+SELECT COUNT(*) AS dnfs FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2026 AND d.team_name = 'Williams' AND r.dnf
+"""
+
+[[question]]
+id = "season.11"
+category = "season"
+difficulty = "medium"
+question = "Which 2024 race had the most retirements?"
+sql = """
+SELECT m.meeting_name FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2024 AND r.dnf GROUP BY m.meeting_name ORDER BY COUNT(*) DESC, m.meeting_name LIMIT 1
+"""
+
+[[question]]
+id = "season.12"
+category = "season"
+difficulty = "hard"
+question = "What's the furthest back on the grid anyone won from in 2023?"
+sql = """
+SELECT MAX(g.position) AS grid FROM session_results r JOIN starting_grid g ON g.session_key = r.session_key AND g.driver_number = r.driver_number JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2023 AND r.position = 1
+"""
+
+[[question]]
+id = "season.13"
+category = "season"
+difficulty = "hard"
+question = "What share of 2025 races were won from pole? Percent, one decimal."
+sql = """
+SELECT ROUND(100.0 * COUNT(*) FILTER (WHERE g.position = 1) / NULLIF(COUNT(*), 0), 1) AS pct_from_pole FROM session_results r JOIN starting_grid g ON g.session_key = r.session_key AND g.driver_number = r.driver_number JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2025 AND r.position = 1
+"""
+
+[[question]]
+id = "season.14"
+category = "season"
+difficulty = "hard"
+question = "Which drivers raced for more than one team in 2024?"
+sql = """
+SELECT d.name_acronym FROM session_drivers d JOIN sessions s ON s.session_key = d.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2024 GROUP BY d.name_acronym HAVING COUNT(DISTINCT d.team_name) > 1 ORDER BY d.name_acronym
+"""
+
+[[question]]
+id = "season.15"
+category = "season"
+difficulty = "hard"
+question = "Ferrari's average points per race in 2026, two decimals"
+sql = """
+SELECT ROUND(SUM(r.points) / NULLIF(COUNT(DISTINCT r.session_key), 0), 2) AS points_per_race FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2026 AND d.team_name = 'Ferrari'
+"""
+
+[[question]]
+id = "season.16"
+category = "season"
+difficulty = "easy"
+question = "Which races did Mercedes win in 2025?"
+sql = """
+SELECT m.meeting_name FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2025 AND d.team_name = 'Mercedes' AND r.position = 1 ORDER BY m.date_start
+"""
+
+[[question]]
+id = "season.17"
+category = "season"
+difficulty = "medium"
+question = "In 2023, how many races were won by someone other than Verstappen?"
+sql = """
+SELECT COUNT(*) AS races FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2023 AND r.position = 1 AND d.name_acronym <> 'VER'
+"""
+
+[[question]]
+id = "season.18"
+category = "season"
+difficulty = "hard"
+question = "Who set the most fastest laps across the 2024 races?"
+sql = """
+WITH fastest AS (SELECT DISTINCT ON (l.session_key) l.session_key, l.driver_number FROM laps l JOIN sessions s ON s.session_key = l.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2024 AND l.lap_duration IS NOT NULL ORDER BY l.session_key, l.lap_duration, l.lap_number) SELECT d.name_acronym FROM fastest f JOIN session_drivers d ON d.session_key = f.session_key AND d.driver_number = f.driver_number GROUP BY d.name_acronym HAVING COUNT(*) = (SELECT MAX(n) FROM (SELECT COUNT(*) AS n FROM fastest GROUP BY driver_number) x) ORDER BY d.name_acronym
+"""
+note = "One fastest lap per race; all drivers tied for the most."
+
+[[question]]
+id = "season.19"
+category = "season"
+difficulty = "medium"
+question = "Which team scored the fewest points in 2025's races?"
+sql = """
+SELECT d.team_name FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2025 GROUP BY d.team_name ORDER BY SUM(r.points), d.team_name LIMIT 1
+"""
+
+[[question]]
+id = "season.20"
+category = "season"
+difficulty = "medium"
+question = "Leclerc against Sainz on race points in 2024"
+sql = """
+SELECT d.name_acronym, SUM(r.points) AS points FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2024 AND d.name_acronym IN ('LEC', 'SAI') GROUP BY d.name_acronym ORDER BY d.name_acronym
+"""

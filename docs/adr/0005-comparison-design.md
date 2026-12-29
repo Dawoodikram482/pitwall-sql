@@ -43,6 +43,18 @@ first thing that went wrong, with examples.
 finishes; the laptop fetches them, adds the API system, scores everything and commits the
 results; `publish` puts the results and a model-card section on the Hub.
 
+**The hosted model does not hold the comparison up.** The two prompted baselines on the
+GPU answer every question in one session, which is the comparison PW-25 asks for. The
+hosted row is added when its free-tier days are done; the report scores whatever answers
+exist and marks an unfinished system incomplete.
+
+**A hand-written set beside the template split.** The template test split measures the
+model on its own kind of question. A set of 120 questions written by hand about the same
+held-out races (`freeform/`) measures what a user would see. Its gold SQL is verified on
+the real database before any model answers, and it is judged on the columns that answer
+the question, with a driver named any of three ways, because a free question has more than
+one correct shape; the strict result is reported beside it.
+
 ## Consequences
 
 - The hosted model's accuracy has a wide interval (about ±5 points). The sample column
@@ -53,5 +65,7 @@ results; `publish` puts the results and a model-card section on the Hub.
   instead of being pinned in the config, because the config was written without access to
   the Hub. The answers stay traceable to exact weights; a rerun reads the commit from
   `run.json`.
+- The free-form judge is looser on form than the template judge. That is what a person
+  grading answers would do, but it is a choice, so the strict number is always shown too.
 - 4-bit weights for every local system mean the 7B row is the 7B *as run on a T4*, which
   is the point (free hardware), but not the 7B at full precision.

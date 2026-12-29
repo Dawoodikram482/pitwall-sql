@@ -100,3 +100,14 @@ def test_few_shot_takes_an_easy_train_example_per_category() -> None:
     assert shots == [("Question 3?", "SELECT 3 AS answer"), ("Question 2?", "SELECT 2 AS answer")]
     with pytest.raises(ValueError, match="no train example in category 'tyres'"):
         sample.few_shot(train, ["tyres"], 1)
+
+
+def test_each_split_has_its_own_fingerprint_and_an_empty_one_is_unpinned() -> None:
+    loaded = configuration.load(ROOT / "configs" / "compare.toml")
+    freeform = loaded.for_split("freeform")
+
+    assert loaded.comparison.fingerprint("test") == loaded.comparison.test_sha256
+    assert freeform.comparison.split == "freeform"
+    assert freeform.results_dir(Path("/x")) == Path("/x/results/freeform")
+    assert loaded.comparison.fingerprint("train") is None
+    assert config(comparison={"freeform_sha256": ""}).comparison.freeform_sha256 is None

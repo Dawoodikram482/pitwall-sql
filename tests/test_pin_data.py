@@ -72,3 +72,21 @@ def test_the_comparison_config_is_pinned_to_its_split(tmp_path: Path) -> None:
         load_comparison(config).comparison.test_sha256 == fingerprint(tmp_path / "data" / "test.jsonl") == old
     )
     assert not pin_data.stale(config, tmp_path)
+
+
+def test_the_freeform_fingerprint_is_pinned_once_the_set_exists(tmp_path: Path) -> None:
+    from pitwall_sql.compare.config import load as load_comparison
+
+    source = ROOT / "configs" / "compare.toml"
+    (tmp_path / "configs").mkdir()
+    shutil.copytree(ROOT / "data", tmp_path / "data")
+    config = tmp_path / "configs" / "compare.toml"
+    config.write_text(source.read_text(encoding="utf-8"), encoding="utf-8")
+    (tmp_path / "data" / "freeform.jsonl").unlink(missing_ok=True)
+    assert not pin_data.stale(config, tmp_path), "no set yet: nothing to pin"
+
+    (tmp_path / "data" / "freeform.jsonl").write_text('{"id": "freeform.results.01"}\n', encoding="utf-8")
+    assert pin_data.stale(config, tmp_path)
+    assert pin_data.pin(config, tmp_path) is True
+    pinned = load_comparison(config).comparison.freeform_sha256
+    assert pinned == fingerprint(tmp_path / "data" / "freeform.jsonl")

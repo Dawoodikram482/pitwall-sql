@@ -12,6 +12,12 @@ What comes out, in ``results/<split>/``:
   same on the sample, slices, latency, cost, the error funnel, head-to-head tables and
   examples.
 
+The template split is judged strictly, as in PW-24: the answer's rows must equal the gold
+rows. The free-form split (:data:`COLUMN_JUDGED`) is judged on the columns that answer the
+question: the gold columns must be among the answer's columns, row for row, so "VER, 25"
+answers "who won?" as well as "VER"; and a driver may be named by code, full name or
+number (the set's ``alternatives``). The strict result is kept for those too.
+
 The intervals are Wilson score intervals. A head-to-head counts the questions both systems
 answered: those only one got right decide it, and an exact McNemar test says whether the
 difference is more than chance.
@@ -19,6 +25,7 @@ difference is more than chance.
 
 from __future__ import annotations
 
+import itertools
 import json
 import math
 from collections import Counter, defaultdict
@@ -36,6 +43,11 @@ from pitwall_sql.dataset.files import Example, load
 from pitwall_sql.evaluate import Prediction, normalise
 from pitwall_sql.safety import UnsafeSQLError, check
 
+COLUMN_JUDGED = frozenset({"freeform"})
+"""Splits judged on the columns that answer the question, not on every column."""
+MAX_COLUMN_ORDERS = 50_000
+"""Most column assignments tried when matching an answer's columns to the gold ones."""
+
 
 class Scored(BaseModel):
     """One system's answer to one question, judged."""
@@ -49,6 +61,8 @@ class Scored(BaseModel):
     valid: bool
     exact: bool
     correct: bool
+    strict: bool = False
+    """Right by the strict judge too: exactly the gold rows, no more columns."""
     ordered: bool
     kind: str | None = None
     """Why it is wrong (an analyse.CLASSES key); None when correct."""
@@ -92,6 +106,8 @@ class SystemSummary(BaseModel):
     answered: int
     complete: bool
     accuracy: Rate
+    strict_accuracy: Rate | None = None
+    """For a split judged on columns: the share right by the strict judge."""
     on_sample: Rate
     exact_match: float
     valid: float
@@ -143,6 +159,8 @@ class Report(BaseModel):
     """The whole comparison."""
 
     split: str
+    judge: str = "strict"
+    """strict (the rows must equal the gold rows) or columns (see COLUMN_JUDGED)."""
     questions: int
     sample_size: int
     drift: int
@@ -192,13 +210,36 @@ def runner(conn: psycopg.Connection[Any]) -> Runner:
     return lambda sql: execute.run(conn, sql)
 
 
+def answers_columns(actual: execute.Result, expected: execute.Result) -> bool:
+    """True if some of ``actual``'s columns, in some order, hold exactly ``expected``'s rows."""
+    width = len(expected.columns)
+    if len(actual.rows) != len(expected.rows) or len(actual.columns) < width:
+        return False
+    if len(actual.columns) == width and actual.unordered_digest == expected.unordered_digest:
+        return True
+    orders = itertools.islice(itertools.permutations(range(len(actual.columns)), width), MAX_COLUMN_ORDERS)
+    for order in orders:
+        projected = execute.Result(
+            columns=[actual.columns[i] for i in order], rows=[[row[i] for i in order] for row in actual.rows]
+        )
+        if projected.unordered_digest == expected.unordered_digest:
+            return True
+    return False
+
+
 def score_system(
     examples: Sequence[Example],
     predictions: dict[str, Prediction],
     gold: dict[str, execute.Result],
     run: Runner,
+    *,
+    accepted: dict[str, list[execute.Result]] | None = None,
 ) -> list[Scored]:
-    """Judge one system's answers; a question it has not answered counts as wrong."""
+    """Judge one system's answers; a question it has not answered counts as wrong.
+
+    With ``accepted`` (the gold result and its alternatives, per question), an answer is
+    judged on its columns (see :func:`answers_columns`); without it, strictly.
+    """
     scored: list[Scored] = []
     for example in examples:
         prediction = predictions.get(example.id, Prediction(id=example.id, output="", sql=""))
@@ -225,10 +266,15 @@ def score_system(
                 actual = run(sql)
             except execute.ExecutionError as failure:
                 error = str(failure)
-        correct = actual is not None and actual.unordered_digest == expected.unordered_digest
+        strict = actual is not None and actual.unordered_digest == expected.unordered_digest
+        correct = strict
+        if actual is not None and not strict and accepted is not None:
+            correct = any(answers_columns(actual, option) for option in accepted[example.id])
         ordered = actual is not None and actual.digest == expected.digest
         if correct:
-            scored.append(Scored(**fields, valid=True, exact=exact, correct=True, ordered=ordered))
+            scored.append(
+                Scored(**fields, valid=True, exact=exact, correct=True, strict=strict, ordered=ordered)
+            )
             continue
         diagnosis = analyse.diagnose(
             sql=sql, gold_sql=example.sql, valid=valid, error=error, expected=expected, actual=actual
@@ -292,6 +338,8 @@ def summarise(
     record: records.RunRecord | None,
     answered: int,
     gpu_per_hour: float,
+    *,
+    column_judged: bool = False,
 ) -> SystemSummary:
     """One system's numbers."""
     count = max(len(scored), 1)
@@ -305,6 +353,7 @@ def summarise(
         answered=answered,
         complete=answered >= len(scored),
         accuracy=_rate(scored),
+        strict_accuracy=wilson(sum(s.strict for s in scored), len(scored)) if column_judged else None,
         on_sample=_rate([s for s in scored if s.id in sample_ids]),
         exact_match=round(sum(s.exact for s in scored) / count, 4),
         valid=round(sum(s.valid for s in scored) / count, 4),
@@ -357,7 +406,8 @@ def build(
 ) -> tuple[Report, dict[str, list[Scored]]]:
     """Score every system that has answers in ``results`` and put the comparison together."""
     comparison = config.comparison
-    examples = load(data, comparison.split, sha256=comparison.test_sha256)
+    examples = load(data, comparison.split, sha256=comparison.fingerprint(comparison.split))
+    column_judged = comparison.split in COLUMN_JUDGED
     by_id = {e.id: e for e in examples}
     sample_ids = set(sample.stratified(examples, comparison.sample.size, comparison.sample.seed))
     present = [s for s in config.systems if (results / s.name / records.PREDICTIONS).exists()]
@@ -377,6 +427,17 @@ def build(
                 "is DATABASE_URL a Pit Wall database?"
             ) from error
     drift = sum(gold[e.id].unordered_digest != e.result.get("unordered_digest") for e in examples)
+    accepted: dict[str, list[execute.Result]] | None = None
+    if column_judged:
+        accepted = {}
+        for example in examples:
+            options = [gold[example.id]]
+            for alternative in example.alternatives:
+                try:
+                    options.append(run(alternative))
+                except execute.ExecutionError:
+                    continue
+            accepted[example.id] = options
 
     summaries: list[SystemSummary] = []
     scored_by: dict[str, list[Scored]] = {}
@@ -384,7 +445,7 @@ def build(
         asked = [e for e in examples if e.id in sample_ids] if system.sample_only else examples
         predictions = {p.id: p for p in records.read_predictions(results / system.name / records.PREDICTIONS)}
         log(f"Scoring {system.name}: {len(predictions)} answers to {len(asked)} questions...")
-        scored = score_system(asked, predictions, gold, run)
+        scored = score_system(asked, predictions, gold, run, accepted=accepted)
         scored_by[system.name] = scored
         summaries.append(
             summarise(
@@ -394,6 +455,7 @@ def build(
                 records.read_run(results / system.name / records.RUN),
                 answered=sum(1 for e in asked if e.id in predictions),
                 gpu_per_hour=config.prices.gpu_t4_per_hour,
+                column_judged=column_judged,
             )
         )
 
@@ -426,6 +488,7 @@ def build(
             )
     report = Report(
         split=comparison.split,
+        judge="columns" if column_judged else "strict",
         questions=len(examples),
         sample_size=len(sample_ids),
         drift=drift,
@@ -470,12 +533,26 @@ def _table(header: Sequence[str], rows: Sequence[Sequence[str]]) -> list[str]:
 def render(report: Report) -> str:
     """The comparison as Markdown."""
     systems = report.systems
+    columns = report.judge == "columns"
+    judge = (
+        [
+            "The questions were written by hand, not from the dataset's templates",
+            "([freeform/](../../freeform/README.md)). Execution accuracy on the columns that answer the",
+            "question: the gold columns must be among the answer's, row for row, and a driver may be",
+            "named by code, full name or number. *Strict* also requires no extra columns.",
+        ]
+        if columns
+        else [
+            "Execution accuracy: the answer returns the gold rows, in any order, on the same database.",
+        ]
+    )
     lines = [
         f"# Text-to-SQL comparison: {report.split} split",
         "",
         "Generated by `python -m pitwall_sql.compare report`; the method is in",
-        "[docs/comparison.md](../../docs/comparison.md). Execution accuracy: the answer returns the",
-        "gold rows, in any order, on the same database. Ranges are 95% Wilson intervals.",
+        "[docs/comparison.md](../../docs/comparison.md).",
+        *judge,
+        "Ranges are 95% Wilson intervals.",
         "",
         "## Headline",
         "",
@@ -484,7 +561,7 @@ def render(report: Report) -> str:
                 "System",
                 "Questions",
                 "Execution accuracy",
-                f"On the sample ({report.sample_size})",
+                "Strict" if columns else f"On the sample ({report.sample_size})",
                 "Latency p50 / p95",
                 "Cost per 1,000",
             ],
@@ -493,7 +570,7 @@ def render(report: Report) -> str:
                     f"**{s.label}**",
                     f"{s.answered:,} of {s.questions:,}" + ("" if s.complete else " (incomplete)"),
                     _pct(s.accuracy),
-                    _pct(s.on_sample),
+                    _pct(s.strict_accuracy) if columns and s.strict_accuracy else _pct(s.on_sample),
                     f"{s.latency_ms_p50:,.0f} / {s.latency_ms_p95:,.0f} ms" if s.latency_ms_p50 else "-",
                     f"${s.cost.usd_per_1000:.3f}" if s.cost.usd_per_1000 is not None else "-",
                 ]
