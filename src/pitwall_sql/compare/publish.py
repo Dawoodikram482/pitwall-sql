@@ -27,6 +27,9 @@ LIMITS = """## Limits and terms
   model was trained on (its races and three of its templates are held out), so its accuracy
   is in-domain. The free-form set was written by hand, not from the templates: it is the
   better guide to how the model copes with questions people actually type.
+- **Strong on what it was trained on.** It is far ahead on familiar question types and
+  level with a prompted 7B model on new ones; see the unseen-template slice and the
+  free-form set. Check its answers before relying on them.
 - **One database.** The adapter knows the Pit Wall schema (OpenF1 data, 2023 to 2026); on
   another schema it would need training again.
 - **As measured.** 4-bit weights on a T4, greedy decoding, the prompt in `pitwall_sql.prompt`.

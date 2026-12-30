@@ -1,6 +1,6 @@
 [project]
 name = "pitwall-sql"
-version = "0.4.0"
+version = "0.4.1"
 description = "Pit Wall text-to-SQL: an execution-validated dataset and a QLoRA fine-tuned model for F1 questions"
 readme = "README.md"
 license = "MIT"

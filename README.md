@@ -16,7 +16,7 @@ evaluation that compares it with a prompted baseline.
 | --- | --- | --- |
 | PW-23 | Execution-validated text-to-SQL dataset with splits and a dataset card | Done (0.1.0) |
 | PW-24 | QLoRA fine-tune on Kaggle with config-pinned runs | Done (0.2.0) |
-| PW-25 | Execution accuracy against prompted baselines; publish to Hugging Face Hub | Code done (0.3.0); results after the runs |
+| PW-25 | Execution accuracy against prompted baselines; publish to Hugging Face Hub | Done (0.4.1): results below |
 | PW-26 | `POST /ask` behind the `ask_sql` MCP tool: the fine-tune on llama.cpp, Groq as fallback, layered guards | Done (0.4.0) |
 
 ## The dataset
@@ -132,6 +132,19 @@ The three GPU systems (the fine-tuned model and two prompted baselines, on every
 question) run in one Kaggle session and make the comparison; the hosted model is an extra
 row that fills in over a few days of the free tier.
 
+**Results** (execution accuracy, 95% intervals in [docs/comparison.md](docs/comparison.md#results-29-december-2026)):
+
+| | Template test split (2,016) | Hand-written free-form (120) |
+| --- | --- | --- |
+| **Fine-tuned 1.5B** | **94.2%** | **27.5%** |
+| Same 1.5B, no adapter | 1.5% | 0.0% |
+| Qwen2.5-Coder-7B, three examples | 31.0% | 31.7% |
+
+On the question types it was trained on, the fine-tune is far ahead of a model almost
+five times its size; on new kinds of question (the unseen templates, the hand-written
+set) the two are level, and the fine-tune costs under half as much to run. Without the
+adapter the same 1.5B model scores almost nothing.
+
 - **Fair.** One prompt (`pitwall_sql.prompt`), greedy decoding, 4-bit on the same T4 for
   the local systems, one judge, every model pinned to a commit in `run.json`.
 - **Honest about the free tier.** The hosted model answers a fixed stratified sample of
@@ -143,8 +156,8 @@ row that fills in over a few days of the free tier.
 - **Latency and cost.** One question on its own (p50 and p95), and the cost of a thousand
   at list price (T4 time or tokens), though every run here was free.
 
-The method: [docs/comparison.md](docs/comparison.md). The results:
-[results/test/README.md](results/test/README.md) (after the runs). Why it is built this
+The method: [docs/comparison.md](docs/comparison.md). The full results:
+[results/test/](results/test/README.md) and [results/freeform/](results/freeform/README.md). Why it is built this
 way: [ADR 5](docs/adr/0005-comparison-design.md).
 
 | Module | What it does |

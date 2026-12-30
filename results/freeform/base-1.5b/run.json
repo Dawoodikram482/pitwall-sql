@@ -1,0 +1,30 @@
+{
+  "system": "base-1.5b",
+  "label": "Qwen2.5-Coder-1.5B, prompted (no adapter)",
+  "kind": "local",
+  "split": "freeform",
+  "subset": "all",
+  "questions": 120,
+  "model": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+  "revision": "e3b23484d3a9a85090a66068cd8396cc015c3637",
+  "adapter": null,
+  "adapter_revision": null,
+  "prompt_version": "1",
+  "few_shot": 0,
+  "hardware": "Tesla T4 (CUDA 13.0, 1 visible), fp16",
+  "package_commit": "627ed02eb9fcaf41734d25f00057d11630b7675c",
+  "started_at": "2026-12-29T20:43:51+00:00",
+  "updated_at": "2026-12-29T20:51:34+00:00",
+  "complete": true,
+  "timing": {
+    "answered": 88,
+    "busy_s": 179.161,
+    "batch_size": 8,
+    "latency_ms_p50": 6383.6,
+    "latency_ms_p95": 17797.3,
+    "latency_samples": 32
+  },
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "notes": []
+}
