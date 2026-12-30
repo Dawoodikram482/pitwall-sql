@@ -589,6 +589,204 @@
       "hardware": "Tesla T4 (CUDA 13.0, 1 visible), fp16",
       "prompt_version": "1",
       "few_shot": 3
+    },
+    {
+      "name": "finetuned-gguf",
+      "label": "Fine-tuned 1.5B, Q4_K_M GGUF in llama.cpp on CPU (PW-26)",
+      "kind": "api",
+      "subset": "sample",
+      "questions": 120,
+      "answered": 120,
+      "complete": true,
+      "accuracy": {
+        "correct": 43,
+        "count": 120,
+        "rate": 0.3583,
+        "low": 0.2782,
+        "high": 0.4473
+      },
+      "strict_accuracy": {
+        "correct": 28,
+        "count": 120,
+        "rate": 0.2333,
+        "low": 0.1667,
+        "high": 0.3166
+      },
+      "columns_accuracy": null,
+      "on_sample": {
+        "correct": 43,
+        "count": 120,
+        "rate": 0.3583,
+        "low": 0.2782,
+        "high": 0.4473
+      },
+      "exact_match": 0.0167,
+      "valid": 0.9833,
+      "ordered": 0.2333,
+      "by_category": [
+        {
+          "name": "flags",
+          "rate": {
+            "correct": 3,
+            "count": 6,
+            "rate": 0.5,
+            "low": 0.1876,
+            "high": 0.8124
+          }
+        },
+        {
+          "name": "grid",
+          "rate": {
+            "correct": 2,
+            "count": 10,
+            "rate": 0.2,
+            "low": 0.0567,
+            "high": 0.5098
+          }
+        },
+        {
+          "name": "neutralisations",
+          "rate": {
+            "correct": 4,
+            "count": 8,
+            "rate": 0.5,
+            "low": 0.2152,
+            "high": 0.7848
+          }
+        },
+        {
+          "name": "pace",
+          "rate": {
+            "correct": 8,
+            "count": 20,
+            "rate": 0.4,
+            "low": 0.2188,
+            "high": 0.6134
+          }
+        },
+        {
+          "name": "pit_stops",
+          "rate": {
+            "correct": 3,
+            "count": 14,
+            "rate": 0.2143,
+            "low": 0.0757,
+            "high": 0.4759
+          }
+        },
+        {
+          "name": "results",
+          "rate": {
+            "correct": 9,
+            "count": 20,
+            "rate": 0.45,
+            "low": 0.2582,
+            "high": 0.6579
+          }
+        },
+        {
+          "name": "season",
+          "rate": {
+            "correct": 7,
+            "count": 20,
+            "rate": 0.35,
+            "low": 0.1812,
+            "high": 0.5671
+          }
+        },
+        {
+          "name": "tyres",
+          "rate": {
+            "correct": 4,
+            "count": 14,
+            "rate": 0.2857,
+            "low": 0.1172,
+            "high": 0.5465
+          }
+        },
+        {
+          "name": "weather",
+          "rate": {
+            "correct": 3,
+            "count": 8,
+            "rate": 0.375,
+            "low": 0.1368,
+            "high": 0.6943
+          }
+        }
+      ],
+      "by_difficulty": [
+        {
+          "name": "easy",
+          "rate": {
+            "correct": 20,
+            "count": 33,
+            "rate": 0.6061,
+            "low": 0.4368,
+            "high": 0.7532
+          }
+        },
+        {
+          "name": "hard",
+          "rate": {
+            "correct": 4,
+            "count": 35,
+            "rate": 0.1143,
+            "low": 0.0454,
+            "high": 0.2595
+          }
+        },
+        {
+          "name": "medium",
+          "rate": {
+            "correct": 19,
+            "count": 52,
+            "rate": 0.3654,
+            "low": 0.248,
+            "high": 0.5013
+          }
+        }
+      ],
+      "by_template": [
+        {
+          "name": "unseen",
+          "rate": {
+            "correct": 43,
+            "count": 120,
+            "rate": 0.3583,
+            "low": 0.2782,
+            "high": 0.4473
+          }
+        }
+      ],
+      "errors": {
+        "empty": 7,
+        "wrong_row_count": 19,
+        "wrong_values": 30,
+        "not_select": 2,
+        "unknown_column": 9,
+        "too_many_rows": 1,
+        "types": 1,
+        "other_error": 4,
+        "grouping": 2,
+        "ambiguous": 1,
+        "wrong_columns": 1
+      },
+      "latency_ms_p50": 4617.2,
+      "latency_ms_p95": 6545.4,
+      "seconds_per_question": 4.7931,
+      "batch_size": 1,
+      "cost": {
+        "usd_per_1000": 0.0,
+        "basis": "1,264 tokens a question, list price"
+      },
+      "model": "pitwall-sql",
+      "revision": null,
+      "adapter": null,
+      "adapter_revision": null,
+      "hardware": "hosted: http://127.0.0.1:8081/v1",
+      "prompt_version": "1",
+      "few_shot": 0
     }
   ],
   "head_to_head": [
@@ -611,6 +809,16 @@
       "only_second": 19,
       "both_wrong": 68,
       "p_value": 0.48685
+    },
+    {
+      "first": "finetuned",
+      "second": "finetuned-gguf",
+      "questions": 120,
+      "both_right": 32,
+      "only_first": 1,
+      "only_second": 11,
+      "both_wrong": 76,
+      "p_value": 0.006348
     }
   ],
   "examples": [
@@ -775,6 +983,60 @@
       "gold": "SELECT d.name_acronym, r.position - g.position AS places_lost FROM session_results r JOIN starting_grid g ON g.session_key = r.session_key AND g.driver_number = r.driver_number JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name = 'Italian Grand Prix' AND r.position - g.position = (SELECT MAX(r2.position - g2.position) FROM session_results r2 JOIN starting_grid g2 ON g2.session_key = r2.session_key AND g2.driver_number = r2.driver_number WHERE r2.session_key = r.session_key) ORDER BY d.name_acronym",
       "predicted": "SELECT d.full_name, g.position - f.position AS place_loss FROM session_drivers d JOIN starting_grid g ON g.session_key = d.session_key AND g.driver_number = d.driver_number JOIN session_results r ON r.session_key = d.session_key AND r.driver_number = d.driver_number JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2025 AND m.circuit_short_name = 'Monza' ORDER BY place_loss DESC LIMIT 1",
       "error": "missing FROM-clause entry for table \"f\""
+    },
+    {
+      "system": "finetuned-gguf",
+      "kind": "wrong_values",
+      "hint": "tables, filters, ordering",
+      "question": "Which drivers scored points at the 2025 Las Vegas race despite starting outside the top ten?",
+      "gold": "SELECT d.name_acronym FROM session_results r JOIN starting_grid g ON g.session_key = r.session_key AND g.driver_number = r.driver_number JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name = 'Las Vegas Grand Prix' AND r.points > 0 AND g.position > 10 ORDER BY d.name_acronym",
+      "predicted": "SELECT d.name_acronym, r.points FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2025 AND m.location = 'Las Vegas' AND r.position > 10",
+      "error": null
+    },
+    {
+      "system": "finetuned-gguf",
+      "kind": "wrong_row_count",
+      "hint": "",
+      "question": "Japanese GP 2025 - who finished 4th, 5th and 6th?",
+      "gold": "SELECT r.position, d.name_acronym FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name = 'Japanese Grand Prix' AND r.position BETWEEN 4 AND 6 ORDER BY r.position",
+      "predicted": "SELECT r.position, d.name_acronym FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name ILIKE '%Japanese%' AND r.position <= 6 ORDER BY r.position",
+      "error": null
+    },
+    {
+      "system": "finetuned-gguf",
+      "kind": "unknown_column",
+      "hint": "",
+      "question": "What lap time put someone on pole for the 2026 Italian GP?",
+      "gold": "SELECT g.quali_lap_duration FROM starting_grid g JOIN sessions s ON s.session_key = g.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2026 AND m.meeting_name = 'Italian Grand Prix' AND g.position = 1",
+      "predicted": "SELECT l.lap_number, l.lap_duration FROM laps l JOIN sessions s ON s.session_key = l.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = l.session_key AND d.driver_number = l.driver_number WHERE s.session_name = 'Race' AND m.year = 2026 AND m.meeting_name ILIKE '%Italian%' AND d.position = 1 AND l.lap_duration IS NOT NULL ORDER BY l.lap_duration, l.lap_number",
+      "error": "column d.position does not exist"
+    },
+    {
+      "system": "finetuned-gguf",
+      "kind": "empty",
+      "hint": "tables, filters, ordering",
+      "question": "who took the chequered flag first in Las Vegas in 2024?",
+      "gold": "SELECT d.name_acronym FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2024 AND m.meeting_name = 'Las Vegas Grand Prix' AND r.position = 1",
+      "predicted": "SELECT d.name_acronym, c.lap_number FROM race_control c JOIN sessions s ON s.session_key = c.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = c.session_key AND d.driver_number = c.driver_number WHERE s.session_name = 'Race' AND m.year = 2024 AND m.location = 'Las Vegas' AND c.flag = 'CHEQUERED' ORDER BY c.lap_number, d.name_acronym",
+      "error": null
+    },
+    {
+      "system": "finetuned-gguf",
+      "kind": "other_error",
+      "hint": "",
+      "question": "Who finished the 2026 Italian Grand Prix on softs?",
+      "gold": "SELECT d.name_acronym FROM stints t JOIN session_results r ON r.session_key = t.session_key AND r.driver_number = t.driver_number JOIN sessions s ON s.session_key = t.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = t.session_key AND d.driver_number = t.driver_number WHERE s.session_name = 'Race' AND m.year = 2026 AND m.meeting_name = 'Italian Grand Prix' AND r.position IS NOT NULL AND t.compound = 'SOFT' AND t.stint_number = (SELECT MAX(t2.stint_number) FROM stints t2 WHERE t2.session_key = t.session_key AND t2.driver_number = t.driver_number) ORDER BY d.name_acronym",
+      "predicted": "SELECT d.name_acronym, r.position FROM stints t JOIN laps l ON l.session_key = t.session_key AND l.driver_number = t.driver_number JOIN sessions s ON s.session_key = t.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = t.session_key AND d.driver_number = t.driver_number WHERE s.session_name = 'Race' AND m.year = 2026 AND m.meeting_name = 'Italian Grand Prix' AND t.stint_number = 1 AND t.driver_number IS NOT NULL AND l.lap_number IS NOT NULL AND t.compound = 'SOFT' ORDER BY r.position NULLS LAST",
+      "error": "missing FROM-clause entry for table \"r\""
+    },
+    {
+      "system": "finetuned-gguf",
+      "kind": "not_select",
+      "hint": "",
+      "question": "Who started from the back of the grid at Monaco 2026?",
+      "gold": "SELECT d.name_acronym FROM starting_grid g JOIN sessions s ON s.session_key = g.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = g.session_key AND d.driver_number = g.driver_number WHERE s.session_name = 'Race' AND m.year = 2026 AND m.meeting_name = 'Monaco Grand Prix' AND g.position = (SELECT MAX(g2.position) FROM starting_grid g2 WHERE g2.session_key = g.session_key)",
+      "predicted": "SELECT d.name_acronym, g.quali_lap_duration FROM starting_grid g JOIN sessions s ON s.session_key = g.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = g.session_key AND d.driver_number = g.driver_number WHERE s.session_name = 'Race' AND m.year = 2026 AND m.location = 'Monaco' AND g.position = m.number_of_places FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE r.position = 1",
+      "error": null
     }
   ],
   "prices": {

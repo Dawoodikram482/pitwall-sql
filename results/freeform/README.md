@@ -15,6 +15,7 @@ Ranges are 95% Wilson intervals.
 | **Qwen2.5-Coder-1.5B + QLoRA adapter (PW-24)** | 120 of 120 | 27.5% (20.3% to 36.1%) | 16.7% (11.1% to 24.3%) | 27.5% (20.3% to 36.1%) | 10,870 / 14,702 ms | $0.201 |
 | **Qwen2.5-Coder-1.5B, prompted (no adapter)** | 120 of 120 | 0.0% (0.0% to 3.1%) | 0.0% (0.0% to 3.1%) | 0.0% (0.0% to 3.1%) | 6,384 / 17,797 ms | $0.198 |
 | **Qwen2.5-Coder-7B, prompted with 3 examples** | 120 of 120 | 31.7% (24.0% to 40.5%) | 20.8% (14.5% to 28.9%) | 31.7% (24.0% to 40.5%) | 8,548 / 11,298 ms | $0.422 |
+| **Fine-tuned 1.5B, Q4_K_M GGUF in llama.cpp on CPU (PW-26)** | 120 of 120 | 35.8% (27.8% to 44.7%) | 23.3% (16.7% to 31.7%) | 35.8% (27.8% to 44.7%) | 4,617 / 6,545 ms | $0.000 |
 
 Latency is one question on its own: on the GPU, the timed questions run one at a time;
 for the hosted model, every request (network included, waits for rate limits not).
@@ -23,6 +24,7 @@ Cost is at list price; every run here was free (Kaggle, Groq free tier).
 - **finetuned**: 2.06 GPU-seconds a question at batch 8, T4 at $0.35/h.
 - **base-1.5b**: 2.04 GPU-seconds a question at batch 8, T4 at $0.35/h.
 - **base-7b**: 4.34 GPU-seconds a question at batch 4, T4 at $0.35/h.
+- **finetuned-gguf**: 1,264 tokens a question, list price.
 
 ## Head to head
 
@@ -30,54 +32,56 @@ Cost is at list price; every run here was free (Kaggle, Groq free tier).
 | --- | --- | --- | --- | --- | --- | --- |
 | finetuned vs base-1.5b | 120 | 0 | 33 | 0 | 87 | < 0.001 |
 | finetuned vs base-7b | 120 | 19 | 14 | 19 | 68 | 0.487 |
+| finetuned vs finetuned-gguf | 120 | 32 | 1 | 11 | 76 | 0.006 |
 
 Only the questions one system got right and the other wrong decide a head to head.
 
 ## By category
 
-|  | finetuned | base-1.5b | base-7b |
-| --- | --- | --- | --- |
-| flags | 33.3% of 6 | 0.0% of 6 | 16.7% of 6 |
-| grid | 20.0% of 10 | 0.0% of 10 | 20.0% of 10 |
-| neutralisations | 50.0% of 8 | 0.0% of 8 | 25.0% of 8 |
-| pace | 30.0% of 20 | 0.0% of 20 | 55.0% of 20 |
-| pit_stops | 14.3% of 14 | 0.0% of 14 | 50.0% of 14 |
-| results | 30.0% of 20 | 0.0% of 20 | 30.0% of 20 |
-| season | 30.0% of 20 | 0.0% of 20 | 15.0% of 20 |
-| tyres | 14.3% of 14 | 0.0% of 14 | 21.4% of 14 |
-| weather | 37.5% of 8 | 0.0% of 8 | 37.5% of 8 |
+|  | finetuned | base-1.5b | base-7b | finetuned-gguf |
+| --- | --- | --- | --- | --- |
+| flags | 33.3% of 6 | 0.0% of 6 | 16.7% of 6 | 50.0% of 6 |
+| grid | 20.0% of 10 | 0.0% of 10 | 20.0% of 10 | 20.0% of 10 |
+| neutralisations | 50.0% of 8 | 0.0% of 8 | 25.0% of 8 | 50.0% of 8 |
+| pace | 30.0% of 20 | 0.0% of 20 | 55.0% of 20 | 40.0% of 20 |
+| pit_stops | 14.3% of 14 | 0.0% of 14 | 50.0% of 14 | 21.4% of 14 |
+| results | 30.0% of 20 | 0.0% of 20 | 30.0% of 20 | 45.0% of 20 |
+| season | 30.0% of 20 | 0.0% of 20 | 15.0% of 20 | 35.0% of 20 |
+| tyres | 14.3% of 14 | 0.0% of 14 | 21.4% of 14 | 28.6% of 14 |
+| weather | 37.5% of 8 | 0.0% of 8 | 37.5% of 8 | 37.5% of 8 |
 
 ## By difficulty
 
-|  | finetuned | base-1.5b | base-7b |
-| --- | --- | --- | --- |
-| easy | 48.5% of 33 | 0.0% of 33 | 51.5% of 33 |
-| hard | 11.4% of 35 | 0.0% of 35 | 11.4% of 35 |
-| medium | 25.0% of 52 | 0.0% of 52 | 32.7% of 52 |
+|  | finetuned | base-1.5b | base-7b | finetuned-gguf |
+| --- | --- | --- | --- | --- |
+| easy | 48.5% of 33 | 0.0% of 33 | 51.5% of 33 | 60.6% of 33 |
+| hard | 11.4% of 35 | 0.0% of 35 | 11.4% of 35 | 11.4% of 35 |
+| medium | 25.0% of 52 | 0.0% of 52 | 32.7% of 52 | 36.5% of 52 |
 
 ## Seen and unseen templates
 
-|  | finetuned | base-1.5b | base-7b |
-| --- | --- | --- | --- |
-| unseen | 27.5% of 120 | 0.0% of 120 | 31.7% of 120 |
+|  | finetuned | base-1.5b | base-7b | finetuned-gguf |
+| --- | --- | --- | --- | --- |
+| unseen | 27.5% of 120 | 0.0% of 120 | 31.7% of 120 | 35.8% of 120 |
 
 ## Where each fails
 
 Every wrong answer, by the first thing that went wrong.
 
-|  | finetuned | base-1.5b | base-7b |
-| --- | --- | --- | --- |
-| Refused before running: not one read-only SELECT on the Pit Wall tables | 1 | 18 | 7 |
-| Database: unknown column | 13 | 84 | 8 |
-| Database: GROUP BY error | 3 | 0 | 2 |
-| Database: type or function error | 2 | 0 | 1 |
-| Database: more rows than allowed | 0 | 0 | 1 |
-| Database: other error | 4 | 8 | 4 |
-| Ran: different number of columns | 0 | 0 | 2 |
-| Ran: no rows, the answer has some | 6 | 2 | 8 |
-| Ran: different number of rows | 16 | 1 | 9 |
-| Ran: same shape, different values | 42 | 7 | 40 |
-| **Wrong in total** | **87** | **120** | **82** |
+|  | finetuned | base-1.5b | base-7b | finetuned-gguf |
+| --- | --- | --- | --- | --- |
+| Refused before running: not one read-only SELECT on the Pit Wall tables | 1 | 18 | 7 | 2 |
+| Database: unknown column | 13 | 84 | 8 | 9 |
+| Database: GROUP BY error | 3 | 0 | 2 | 2 |
+| Database: type or function error | 2 | 0 | 1 | 1 |
+| Database: ambiguous column | 0 | 0 | 0 | 1 |
+| Database: more rows than allowed | 0 | 0 | 1 | 1 |
+| Database: other error | 4 | 8 | 4 | 4 |
+| Ran: different number of columns | 0 | 0 | 2 | 1 |
+| Ran: no rows, the answer has some | 6 | 2 | 8 | 7 |
+| Ran: different number of rows | 16 | 1 | 9 | 19 |
+| Ran: same shape, different values | 42 | 7 | 40 | 30 |
+| **Wrong in total** | **87** | **120** | **82** | **77** |
 
 ### Examples
 
@@ -250,6 +254,62 @@ SELECT d.full_name, g.position - f.position AS place_loss FROM session_drivers d
 ```
 Database: `missing FROM-clause entry for table "f"`
 
+**finetuned-gguf**: Ran: same shape, different values (tables, filters, ordering differ). Which drivers scored points at the 2025 Las Vegas race despite starting outside the top ten?
+
+```sql
+-- gold
+SELECT d.name_acronym FROM session_results r JOIN starting_grid g ON g.session_key = r.session_key AND g.driver_number = r.driver_number JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name = 'Las Vegas Grand Prix' AND r.points > 0 AND g.position > 10 ORDER BY d.name_acronym
+-- finetuned-gguf
+SELECT d.name_acronym, r.points FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2025 AND m.location = 'Las Vegas' AND r.position > 10
+```
+
+**finetuned-gguf**: Ran: different number of rows. Japanese GP 2025 - who finished 4th, 5th and 6th?
+
+```sql
+-- gold
+SELECT r.position, d.name_acronym FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name = 'Japanese Grand Prix' AND r.position BETWEEN 4 AND 6 ORDER BY r.position
+-- finetuned-gguf
+SELECT r.position, d.name_acronym FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name ILIKE '%Japanese%' AND r.position <= 6 ORDER BY r.position
+```
+
+**finetuned-gguf**: Database: unknown column. What lap time put someone on pole for the 2026 Italian GP?
+
+```sql
+-- gold
+SELECT g.quali_lap_duration FROM starting_grid g JOIN sessions s ON s.session_key = g.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2026 AND m.meeting_name = 'Italian Grand Prix' AND g.position = 1
+-- finetuned-gguf
+SELECT l.lap_number, l.lap_duration FROM laps l JOIN sessions s ON s.session_key = l.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = l.session_key AND d.driver_number = l.driver_number WHERE s.session_name = 'Race' AND m.year = 2026 AND m.meeting_name ILIKE '%Italian%' AND d.position = 1 AND l.lap_duration IS NOT NULL ORDER BY l.lap_duration, l.lap_number
+```
+Database: `column d.position does not exist`
+
+**finetuned-gguf**: Ran: no rows, the answer has some (tables, filters, ordering differ). who took the chequered flag first in Las Vegas in 2024?
+
+```sql
+-- gold
+SELECT d.name_acronym FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2024 AND m.meeting_name = 'Las Vegas Grand Prix' AND r.position = 1
+-- finetuned-gguf
+SELECT d.name_acronym, c.lap_number FROM race_control c JOIN sessions s ON s.session_key = c.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = c.session_key AND d.driver_number = c.driver_number WHERE s.session_name = 'Race' AND m.year = 2024 AND m.location = 'Las Vegas' AND c.flag = 'CHEQUERED' ORDER BY c.lap_number, d.name_acronym
+```
+
+**finetuned-gguf**: Database: other error. Who finished the 2026 Italian Grand Prix on softs?
+
+```sql
+-- gold
+SELECT d.name_acronym FROM stints t JOIN session_results r ON r.session_key = t.session_key AND r.driver_number = t.driver_number JOIN sessions s ON s.session_key = t.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = t.session_key AND d.driver_number = t.driver_number WHERE s.session_name = 'Race' AND m.year = 2026 AND m.meeting_name = 'Italian Grand Prix' AND r.position IS NOT NULL AND t.compound = 'SOFT' AND t.stint_number = (SELECT MAX(t2.stint_number) FROM stints t2 WHERE t2.session_key = t.session_key AND t2.driver_number = t.driver_number) ORDER BY d.name_acronym
+-- finetuned-gguf
+SELECT d.name_acronym, r.position FROM stints t JOIN laps l ON l.session_key = t.session_key AND l.driver_number = t.driver_number JOIN sessions s ON s.session_key = t.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = t.session_key AND d.driver_number = t.driver_number WHERE s.session_name = 'Race' AND m.year = 2026 AND m.meeting_name = 'Italian Grand Prix' AND t.stint_number = 1 AND t.driver_number IS NOT NULL AND l.lap_number IS NOT NULL AND t.compound = 'SOFT' ORDER BY r.position NULLS LAST
+```
+Database: `missing FROM-clause entry for table "r"`
+
+**finetuned-gguf**: Refused before running: not one read-only SELECT on the Pit Wall tables. Who started from the back of the grid at Monaco 2026?
+
+```sql
+-- gold
+SELECT d.name_acronym FROM starting_grid g JOIN sessions s ON s.session_key = g.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = g.session_key AND d.driver_number = g.driver_number WHERE s.session_name = 'Race' AND m.year = 2026 AND m.meeting_name = 'Monaco Grand Prix' AND g.position = (SELECT MAX(g2.position) FROM starting_grid g2 WHERE g2.session_key = g.session_key)
+-- finetuned-gguf
+SELECT d.name_acronym, g.quali_lap_duration FROM starting_grid g JOIN sessions s ON s.session_key = g.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = g.session_key AND d.driver_number = g.driver_number WHERE s.session_name = 'Race' AND m.year = 2026 AND m.location = 'Monaco' AND g.position = m.number_of_places FROM session_results r JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE r.position = 1
+```
+
 ## What answered
 
 | System | Model | Adapter | Prompt | Hardware |
@@ -257,3 +317,4 @@ Database: `missing FROM-clause entry for table "f"`
 | finetuned | `Qwen/Qwen2.5-Coder-1.5B-Instruct` @ `e3b23484d3a9` | `Parranasian-Parrapeero/pitwall-sql-qwen2.5-coder-1.5b-qlora` @ `82e84cc0e48d` | v1, 0 examples | Tesla T4 (CUDA 13.0, 1 visible), fp16 |
 | base-1.5b | `Qwen/Qwen2.5-Coder-1.5B-Instruct` @ `e3b23484d3a9` | - | v1, 0 examples | Tesla T4 (CUDA 13.0, 1 visible), fp16 |
 | base-7b | `Qwen/Qwen2.5-Coder-7B-Instruct` @ `c03e6d358207` | - | v1, 3 examples | Tesla T4 (CUDA 13.0, 1 visible), fp16 |
+| finetuned-gguf | `pitwall-sql` | - | v1, 0 examples | hosted: http://127.0.0.1:8081/v1 |

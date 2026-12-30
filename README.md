@@ -139,11 +139,13 @@ row that fills in over a few days of the free tier.
 | **Fine-tuned 1.5B** | **94.2%** | **27.5%** |
 | Same 1.5B, no adapter | 1.5% | 0.0% |
 | Qwen2.5-Coder-7B, three examples | 31.0% | 31.7% |
+| The fine-tune as served: 4-bit GGUF, laptop CPU (PW-26) | 86.7% (sample of 150) | **35.8%** |
 
 On the question types it was trained on, the fine-tune is far ahead of a model almost
 five times its size; on new kinds of question (the unseen templates, the hand-written
 set) the two are level, and the fine-tune costs under half as much to run. Without the
-adapter the same 1.5B model scores almost nothing.
+adapter the same 1.5B model scores almost nothing. Served on a laptop CPU it answers in
+about 5 seconds and does best of all on the hand-written questions.
 
 - **Fair.** One prompt (`pitwall_sql.prompt`), greedy decoding, 4-bit on the same T4 for
   the local systems, one judge, every model pinned to a commit in `run.json`.
@@ -172,8 +174,8 @@ way: [ADR 5](docs/adr/0005-comparison-design.md).
 
 The service answers a question with one SQL query and its rows; pitwall-mcp's `ask_sql`
 tool calls it. The fine-tuned model runs as a 4-bit GGUF in llama.cpp's `llama-server` on
-the CPU, with the long schema prompt kept in its prompt cache; gpt-oss-120b on Groq is the
-fallback. Whatever a model writes passes the same safety check the comparison used, a
+the CPU, with the long schema prompt kept in its prompt cache (14.2 s cold, 4.7 s median
+warm on an 8 GB laptop); gpt-oss-120b on Groq is the fallback. Whatever a model writes passes the same safety check the comparison used, a
 serving guard, and a read-only transaction with a timeout and a row cap, as a login that
 cannot write. Every answer says which model wrote it and what each backend tried.
 

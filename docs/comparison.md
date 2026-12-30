@@ -10,7 +10,8 @@ the full pages, written by the code, are [results/test/](../results/test/README.
 
 The three GPU systems, on Kaggle at commit `627ed02` (results in
 [results/test/](../results/test/README.md) and [results/freeform/](../results/freeform/README.md)).
-gpt-oss-120b is still to run.
+The fine-tune as `ask_sql` serves it (PW-26) is a fourth row: see
+[serving.md](serving.md#packaging-the-model). gpt-oss-120b is still to run.
 
 | | Template test split (2,016) | | Hand-written free-form (120) | |
 | --- | --- | --- | --- | --- |
@@ -39,6 +40,10 @@ What they say:
 - **Cost.** At list price, $0.17 a thousand questions for the fine-tune and $0.38 for
   the 7B (T4 time). The latencies (11 s and 7 s at p50) are one question at a time in
   4-bit on a T4, not a serving figure: the served model is measured as `finetuned-gguf`.
+
+- **As served** (a 4-bit GGUF in llama.cpp on a laptop CPU): 86.7% on the template sample
+  and 35.8% on the free-form set, the best free-form score measured, at 4.7 s a question
+  and no cost. Details in [serving.md](serving.md#packaging-the-model).
 
 In one line: fine-tuning a 1.5B model on one database makes it far better than a 7B
 model on the kinds of question it was trained on, and as good as the 7B on questions

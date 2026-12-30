@@ -1,0 +1,30 @@
+{
+  "system": "finetuned-gguf",
+  "label": "Fine-tuned 1.5B, Q4_K_M GGUF in llama.cpp on CPU (PW-26)",
+  "kind": "api",
+  "split": "test",
+  "subset": "sample",
+  "questions": 150,
+  "model": "pitwall-sql",
+  "revision": null,
+  "adapter": null,
+  "adapter_revision": null,
+  "prompt_version": "1",
+  "few_shot": 0,
+  "hardware": "hosted: http://127.0.0.1:8081/v1",
+  "package_commit": "ef285db047dd8f8635c6834d4d47d8b6e3d27876",
+  "started_at": "2026-12-30T00:54:58+00:00",
+  "updated_at": "2026-12-30T01:07:04+00:00",
+  "complete": true,
+  "timing": {
+    "answered": 150,
+    "busy_s": 723.655,
+    "batch_size": 1,
+    "latency_ms_p50": 4708.8,
+    "latency_ms_p95": 6653.0,
+    "latency_samples": 150
+  },
+  "input_tokens": 174012,
+  "output_tokens": 15267,
+  "notes": []
+}
