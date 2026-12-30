@@ -624,6 +624,207 @@
       "hardware": "Tesla T4 (CUDA 13.0, 1 visible), fp16",
       "prompt_version": "1",
       "few_shot": 3
+    },
+    {
+      "name": "finetuned-gguf",
+      "label": "Fine-tuned 1.5B, Q4_K_M GGUF in llama.cpp on CPU (PW-26)",
+      "kind": "api",
+      "subset": "sample",
+      "questions": 150,
+      "answered": 150,
+      "complete": true,
+      "accuracy": {
+        "correct": 130,
+        "count": 150,
+        "rate": 0.8667,
+        "low": 0.803,
+        "high": 0.912
+      },
+      "strict_accuracy": null,
+      "columns_accuracy": {
+        "correct": 137,
+        "count": 150,
+        "rate": 0.9133,
+        "low": 0.8574,
+        "high": 0.9487
+      },
+      "on_sample": {
+        "correct": 130,
+        "count": 150,
+        "rate": 0.8667,
+        "low": 0.803,
+        "high": 0.912
+      },
+      "exact_match": 0.82,
+      "valid": 1.0,
+      "ordered": 0.8667,
+      "by_category": [
+        {
+          "name": "flags",
+          "rate": {
+            "correct": 9,
+            "count": 9,
+            "rate": 1.0,
+            "low": 0.7009,
+            "high": 1.0
+          }
+        },
+        {
+          "name": "grid",
+          "rate": {
+            "correct": 12,
+            "count": 16,
+            "rate": 0.75,
+            "low": 0.505,
+            "high": 0.8982
+          }
+        },
+        {
+          "name": "neutralisations",
+          "rate": {
+            "correct": 6,
+            "count": 6,
+            "rate": 1.0,
+            "low": 0.6097,
+            "high": 1.0
+          }
+        },
+        {
+          "name": "pace",
+          "rate": {
+            "correct": 34,
+            "count": 38,
+            "rate": 0.8947,
+            "low": 0.7587,
+            "high": 0.9583
+          }
+        },
+        {
+          "name": "pit_stops",
+          "rate": {
+            "correct": 17,
+            "count": 20,
+            "rate": 0.85,
+            "low": 0.6396,
+            "high": 0.9476
+          }
+        },
+        {
+          "name": "results",
+          "rate": {
+            "correct": 30,
+            "count": 31,
+            "rate": 0.9677,
+            "low": 0.8381,
+            "high": 0.9943
+          }
+        },
+        {
+          "name": "season",
+          "rate": {
+            "correct": 3,
+            "count": 4,
+            "rate": 0.75,
+            "low": 0.3006,
+            "high": 0.9544
+          }
+        },
+        {
+          "name": "tyres",
+          "rate": {
+            "correct": 11,
+            "count": 18,
+            "rate": 0.6111,
+            "low": 0.3862,
+            "high": 0.7969
+          }
+        },
+        {
+          "name": "weather",
+          "rate": {
+            "correct": 8,
+            "count": 8,
+            "rate": 1.0,
+            "low": 0.6756,
+            "high": 1.0
+          }
+        }
+      ],
+      "by_difficulty": [
+        {
+          "name": "easy",
+          "rate": {
+            "correct": 65,
+            "count": 72,
+            "rate": 0.9028,
+            "low": 0.8126,
+            "high": 0.9521
+          }
+        },
+        {
+          "name": "hard",
+          "rate": {
+            "correct": 14,
+            "count": 17,
+            "rate": 0.8235,
+            "low": 0.5897,
+            "high": 0.9381
+          }
+        },
+        {
+          "name": "medium",
+          "rate": {
+            "correct": 51,
+            "count": 61,
+            "rate": 0.8361,
+            "low": 0.7239,
+            "high": 0.9084
+          }
+        }
+      ],
+      "by_template": [
+        {
+          "name": "seen",
+          "rate": {
+            "correct": 130,
+            "count": 139,
+            "rate": 0.9353,
+            "low": 0.8815,
+            "high": 0.9656
+          }
+        },
+        {
+          "name": "unseen",
+          "rate": {
+            "correct": 0,
+            "count": 11,
+            "rate": 0.0,
+            "low": 0.0,
+            "high": 0.2588
+          }
+        }
+      ],
+      "errors": {
+        "other_error": 2,
+        "unknown_column": 4,
+        "wrong_columns": 9,
+        "wrong_values": 5
+      },
+      "latency_ms_p50": 4708.8,
+      "latency_ms_p95": 6653.0,
+      "seconds_per_question": 4.8244,
+      "batch_size": 1,
+      "cost": {
+        "usd_per_1000": 0.0,
+        "basis": "1,262 tokens a question, list price"
+      },
+      "model": "pitwall-sql",
+      "revision": null,
+      "adapter": null,
+      "adapter_revision": null,
+      "hardware": "hosted: http://127.0.0.1:8081/v1",
+      "prompt_version": "1",
+      "few_shot": 0
     }
   ],
   "head_to_head": [
@@ -646,6 +847,16 @@
       "only_second": 21,
       "both_wrong": 96,
       "p_value": 0.0
+    },
+    {
+      "first": "finetuned",
+      "second": "finetuned-gguf",
+      "questions": 150,
+      "both_right": 130,
+      "only_first": 11,
+      "only_second": 0,
+      "both_wrong": 9,
+      "p_value": 0.000977
     }
   ],
   "examples": [
@@ -810,6 +1021,42 @@
       "gold": "SELECT DISTINCT c.lap_number FROM race_control c JOIN sessions s ON s.session_key = c.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2023 AND m.meeting_name = 'Monaco Grand Prix' AND c.flag IN ('YELLOW', 'DOUBLE YELLOW') AND c.lap_number IS NOT NULL ORDER BY c.lap_number",
       "predicted": "SELECT rc.date FROM race_control rc JOIN sessions s ON s.session_key = rc.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2023 AND m.meeting_name = 'Monaco Grand Prix' AND rc.flag IN ('YELLOW', 'DOUBLE YELLOW')",
       "error": null
+    },
+    {
+      "system": "finetuned-gguf",
+      "kind": "wrong_columns",
+      "hint": "tables, aggregation",
+      "question": "What was ALO's net position change at the 2024 Australian Grand Prix, start to finish?",
+      "gold": "SELECT g.position AS grid, r.position AS finish, g.position - r.position AS places_gained FROM session_results r JOIN starting_grid g ON g.session_key = r.session_key AND g.driver_number = r.driver_number JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2024 AND m.meeting_name = 'Australian Grand Prix' AND d.name_acronym = 'ALO'",
+      "predicted": "SELECT SUM(l.gap_to_leader_s) AS net_position_s FROM laps l JOIN sessions s ON s.session_key = l.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = l.session_key AND d.driver_number = l.driver_number WHERE s.session_name = 'Race' AND m.year = 2024 AND m.meeting_name = 'Australian Grand Prix' AND d.name_acronym = 'ALO'",
+      "error": null
+    },
+    {
+      "system": "finetuned-gguf",
+      "kind": "wrong_values",
+      "hint": "",
+      "question": "How fast did BOR go at the speed trap in the 2026 São Paulo GP, at best?",
+      "gold": "SELECT MAX(l.st_speed) AS top_speed_kmh FROM laps l JOIN sessions s ON s.session_key = l.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = l.session_key AND d.driver_number = l.driver_number WHERE s.session_name = 'Race' AND m.year = 2026 AND m.meeting_name ILIKE '%São Paulo%' AND d.name_acronym = 'BOR'",
+      "predicted": "SELECT MAX(l.i2_speed) AS i2_speed_kph FROM laps l JOIN sessions s ON s.session_key = l.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = l.session_key AND d.driver_number = l.driver_number WHERE s.session_name = 'Race' AND m.year = 2026 AND m.meeting_name ILIKE '%São Paulo%' AND d.name_acronym = 'BOR'",
+      "error": null
+    },
+    {
+      "system": "finetuned-gguf",
+      "kind": "unknown_column",
+      "hint": "",
+      "question": "What was SAI's net position change at the 2023 race in Saudi Arabia, start to finish?",
+      "gold": "SELECT g.position AS grid, r.position AS finish, g.position - r.position AS places_gained FROM session_results r JOIN starting_grid g ON g.session_key = r.session_key AND g.driver_number = r.driver_number JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2023 AND m.country_name = 'Saudi Arabia' AND d.name_acronym = 'SAI'",
+      "predicted": "SELECT SUM(r.position - g.position) AS net_position_change FROM session_results r JOIN starting_grid g ON g.session_key = r.session_key AND g.driver_number = r.driver_number JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2023 AND m.country_name = 'Saudi Arabia' AND r.name_acronym = 'SAI'",
+      "error": "column r.name_acronym does not exist"
+    },
+    {
+      "system": "finetuned-gguf",
+      "kind": "other_error",
+      "hint": "",
+      "question": "How many places did Charles Leclerc gain or lose from grid to flag at the 2025 Monaco Grand Prix?",
+      "gold": "SELECT g.position AS grid, r.position AS finish, g.position - r.position AS places_gained FROM session_results r JOIN starting_grid g ON g.session_key = r.session_key AND g.driver_number = r.driver_number JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name = 'Monaco Grand Prix' AND d.full_name ILIKE 'Charles Leclerc'",
+      "predicted": "SELECT SUM(CASE WHEN r.position > g.position THEN 1 ELSE -1 END) AS places_gained_lose, g.position AS grid, r.position AS flag FROM session_results r JOIN starting_grid g ON g.session_key = r.session_key AND g.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name = 'Monaco Grand Prix' AND d.full_name ILIKE 'Charles Leclerc'",
+      "error": "missing FROM-clause entry for table \"s\""
     }
   ],
   "prices": {

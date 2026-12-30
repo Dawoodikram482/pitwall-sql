@@ -35,14 +35,19 @@ traced.
 
 ## The prompt cache
 
-The system message (instructions and the whole schema) is about 2,300 tokens and the same
-for every question; a question is 15 to 40. On a laptop CPU, reading 2,300 tokens takes
-most of the time a 1.5B model needs. `llama-server` keeps the processed prompt of its slot
+The system message (instructions and the whole schema) is about 1,150 tokens and the same
+for every question; a question is 15 to 40. On a laptop CPU, reading those 1,150 tokens
+takes most of the time a 1.5B model needs. `llama-server` keeps the processed prompt of its slot
 in memory and, with `cache_prompt`, reuses the longest prefix a new request shares with it.
 The system message always comes first, so every question after the first reads only its
 own words. One slot (`-np 1`) keeps one cache warm; the service sends one question at a
 time. Each attempt reports `cached_tokens` (llama.cpp's `timings.cache_n`), and the CPU
 smoke test checks that the second question reuses more than 90% of the prompt.
+
+Measured on the 8 GB Windows laptop it runs on (Docker, four threads): the first question
+after a start read all 1,150 prompt tokens and took 14.2 s; asked again, 1,149 came from
+the cache and it took 5.4 s. Over the 270 comparison questions, each a new question on a
+warm cache, the median was 4.7 s and the 95th percentile 6.6 s.
 
 ## The guard
 
@@ -82,7 +87,22 @@ its login may insert, update, delete or truncate a Pit Wall table, so the right 
 
 Quantizing changes the weights, so the PW-25 accuracy (measured in 4-bit NF4 on a GPU)
 does not carry over by itself. The `finetuned-gguf` comparison system measures the served
-file on the machine it runs on, with the prompt cache, through the same report.
+file on the machine it runs on, with the prompt cache, through the same report:
+
+| | Template sample (150) | Hand-written free-form (120) |
+| --- | --- | --- |
+| Fine-tuned 1.5B, NF4 on a T4 (PW-25) | 94.0% | 27.5% |
+| **Served: Q4_K_M GGUF in llama.cpp, CPU** | **86.7%** (80.3 to 91.2) | **35.8%** (27.8 to 44.7) |
+| Qwen2.5-Coder-7B, three examples | 34.0% | 31.7% |
+
+The served model loses ground on the templates (11 questions only the GPU run got right,
+none the other way; p = 0.001) and gains it on free questions (11 against 1; p = 0.006).
+Why is not measured; the two runs differ in more than the quantization (the adapter
+merged into fp16 weights before quantizing, against an unmerged adapter on NF4 weights,
+and a different runtime). Against the 7B it is far ahead on the templates (82 to 3) and
+level on free questions (20 to 15, p = 0.5). As served, then, the fine-tune is the
+strongest model measured on the questions people actually type, which is why it is
+tried first.
 
 ## Running it
 

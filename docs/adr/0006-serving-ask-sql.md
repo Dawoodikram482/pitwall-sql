@@ -23,7 +23,7 @@ Each gets one try; a failure to reach, no SQL, a refused query or a database err
 the question on. The order is a setting (`ASK_BACKENDS`).
 
 **llama.cpp with the prompt cache.** A merged, `Q4_K_M` GGUF is about 1 GB and runs in
-about 1.5 GB of memory. The schema prompt (about 2,300 tokens) dominates the work on a
+about 1.5 GB of memory. The schema prompt (about 1,150 tokens) dominates the work on a
 CPU; it is identical for every question and comes first, so with one server slot and
 `cache_prompt` each question reads only its own words.
 
@@ -38,6 +38,14 @@ the service checks before it answers.
 
 **Measured as served.** Quantizing changes the weights, so the GGUF is a comparison system
 of its own (`finetuned-gguf`), scored by the same report on the CPU that serves it.
+
+## Measured
+
+On the laptop it serves from: 4.7 s median a question with the cache warm (14.2 s cold).
+The served GGUF scores 86.7% on the template sample and 35.8% on the free-form set,
+against 94.0% and 27.5% for the same fine-tune in NF4 on a GPU and 34.0% and 31.7% for the
+prompted 7B (docs/serving.md). The first-place backend is the best measured on free
+questions.
 
 ## Consequences
 

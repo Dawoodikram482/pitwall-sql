@@ -15,6 +15,7 @@ Ranges are 95% Wilson intervals.
 | **Qwen2.5-Coder-1.5B + QLoRA adapter (PW-24)** | 2,016 of 2,016 | 94.2% (93.1% to 95.1%) | 94.2% (93.1% to 95.1%) | 94.0% (89.0% to 96.8%) | 11,131 / 11,560 ms | $0.172 |
 | **Qwen2.5-Coder-1.5B, prompted (no adapter)** | 2,016 of 2,016 | 1.5% (1.1% to 2.2%) | 1.5% (1.1% to 2.2%) | 2.0% (0.7% to 5.7%) | 4,170 / 6,787 ms | $0.164 |
 | **Qwen2.5-Coder-7B, prompted with 3 examples** | 2,016 of 2,016 | 31.0% (29.0% to 33.1%) | 33.3% (31.3% to 35.4%) | 34.0% (26.9% to 41.9%) | 7,416 / 9,135 ms | $0.382 |
+| **Fine-tuned 1.5B, Q4_K_M GGUF in llama.cpp on CPU (PW-26)** | 150 of 150 | 86.7% (80.3% to 91.2%) | 91.3% (85.7% to 94.9%) | 86.7% (80.3% to 91.2%) | 4,709 / 6,653 ms | $0.000 |
 
 Latency is one question on its own: on the GPU, the timed questions run one at a time;
 for the hosted model, every request (network included, waits for rate limits not).
@@ -23,6 +24,7 @@ Cost is at list price; every run here was free (Kaggle, Groq free tier).
 - **finetuned**: 1.77 GPU-seconds a question at batch 8, T4 at $0.35/h.
 - **base-1.5b**: 1.69 GPU-seconds a question at batch 8, T4 at $0.35/h.
 - **base-7b**: 3.92 GPU-seconds a question at batch 4, T4 at $0.35/h.
+- **finetuned-gguf**: 1,262 tokens a question, list price.
 
 ## Head to head
 
@@ -30,57 +32,58 @@ Cost is at list price; every run here was free (Kaggle, Groq free tier).
 | --- | --- | --- | --- | --- | --- | --- |
 | finetuned vs base-1.5b | 2,016 | 31 | 1,868 | 0 | 117 | < 0.001 |
 | finetuned vs base-7b | 2,016 | 604 | 1,295 | 21 | 96 | < 0.001 |
+| finetuned vs finetuned-gguf | 150 | 130 | 11 | 0 | 9 | < 0.001 |
 
 Only the questions one system got right and the other wrong decide a head to head.
 
 ## By category
 
-|  | finetuned | base-1.5b | base-7b |
-| --- | --- | --- | --- |
-| flags | 99.2% of 124 | 4.8% of 124 | 49.2% of 124 |
-| grid | 79.0% of 200 | 0.0% of 200 | 35.0% of 200 |
-| neutralisations | 97.5% of 80 | 8.8% of 80 | 83.8% of 80 |
-| pace | 92.0% of 512 | 1.8% of 512 | 25.8% of 512 |
-| pit_stops | 92.0% of 274 | 2.9% of 274 | 31.0% of 274 |
-| results | 99.3% of 446 | 0.2% of 446 | 34.3% of 446 |
-| season | 100.0% of 48 | 0.0% of 48 | 41.7% of 48 |
-| tyres | 98.7% of 236 | 0.0% of 236 | 0.0% of 236 |
-| weather | 96.9% of 96 | 0.0% of 96 | 38.5% of 96 |
+|  | finetuned | base-1.5b | base-7b | finetuned-gguf |
+| --- | --- | --- | --- | --- |
+| flags | 99.2% of 124 | 4.8% of 124 | 49.2% of 124 | 100.0% of 9 |
+| grid | 79.0% of 200 | 0.0% of 200 | 35.0% of 200 | 75.0% of 16 |
+| neutralisations | 97.5% of 80 | 8.8% of 80 | 83.8% of 80 | 100.0% of 6 |
+| pace | 92.0% of 512 | 1.8% of 512 | 25.8% of 512 | 89.5% of 38 |
+| pit_stops | 92.0% of 274 | 2.9% of 274 | 31.0% of 274 | 85.0% of 20 |
+| results | 99.3% of 446 | 0.2% of 446 | 34.3% of 446 | 96.8% of 31 |
+| season | 100.0% of 48 | 0.0% of 48 | 41.7% of 48 | 75.0% of 4 |
+| tyres | 98.7% of 236 | 0.0% of 236 | 0.0% of 236 | 61.1% of 18 |
+| weather | 96.9% of 96 | 0.0% of 96 | 38.5% of 96 | 100.0% of 8 |
 
 ## By difficulty
 
-|  | finetuned | base-1.5b | base-7b |
-| --- | --- | --- | --- |
-| easy | 99.0% of 1022 | 1.5% of 1022 | 40.4% of 1022 |
-| hard | 89.0% of 200 | 0.0% of 200 | 0.0% of 200 |
-| medium | 89.3% of 794 | 2.0% of 794 | 26.7% of 794 |
+|  | finetuned | base-1.5b | base-7b | finetuned-gguf |
+| --- | --- | --- | --- | --- |
+| easy | 99.0% of 1022 | 1.5% of 1022 | 40.4% of 1022 | 90.3% of 72 |
+| hard | 89.0% of 200 | 0.0% of 200 | 0.0% of 200 | 82.3% of 17 |
+| medium | 89.3% of 794 | 2.0% of 794 | 26.7% of 794 | 83.6% of 61 |
 
 ## Seen and unseen templates
 
-|  | finetuned | base-1.5b | base-7b |
-| --- | --- | --- | --- |
-| seen | 99.1% of 1896 | 1.6% of 1896 | 32.0% of 1896 |
-| unseen | 16.7% of 120 | 0.0% of 120 | 15.8% of 120 |
+|  | finetuned | base-1.5b | base-7b | finetuned-gguf |
+| --- | --- | --- | --- | --- |
+| seen | 99.1% of 1896 | 1.6% of 1896 | 32.0% of 1896 | 93.5% of 139 |
+| unseen | 16.7% of 120 | 0.0% of 120 | 15.8% of 120 | 0.0% of 11 |
 
 ## Where each fails
 
 Every wrong answer, by the first thing that went wrong.
 
-|  | finetuned | base-1.5b | base-7b |
-| --- | --- | --- | --- |
-| Refused before running: not one read-only SELECT on the Pit Wall tables | 0 | 249 | 24 |
-| Database: unknown column | 12 | 1,306 | 83 |
-| Database: syntax error | 0 | 11 | 0 |
-| Database: GROUP BY error | 3 | 1 | 19 |
-| Database: type or function error | 2 | 9 | 0 |
-| Database: ambiguous column | 4 | 0 | 0 |
-| Database: more rows than allowed | 0 | 12 | 1 |
-| Database: other error | 7 | 197 | 79 |
-| Ran: different number of columns | 20 | 136 | 736 |
-| Ran: no rows, the answer has some | 12 | 15 | 141 |
-| Ran: different number of rows | 5 | 5 | 36 |
-| Ran: same shape, different values | 52 | 44 | 272 |
-| **Wrong in total** | **117** | **1,985** | **1,391** |
+|  | finetuned | base-1.5b | base-7b | finetuned-gguf |
+| --- | --- | --- | --- | --- |
+| Refused before running: not one read-only SELECT on the Pit Wall tables | 0 | 249 | 24 | 0 |
+| Database: unknown column | 12 | 1,306 | 83 | 4 |
+| Database: syntax error | 0 | 11 | 0 | 0 |
+| Database: GROUP BY error | 3 | 1 | 19 | 0 |
+| Database: type or function error | 2 | 9 | 0 | 0 |
+| Database: ambiguous column | 4 | 0 | 0 | 0 |
+| Database: more rows than allowed | 0 | 12 | 1 | 0 |
+| Database: other error | 7 | 197 | 79 | 2 |
+| Ran: different number of columns | 20 | 136 | 736 | 9 |
+| Ran: no rows, the answer has some | 12 | 15 | 141 | 0 |
+| Ran: different number of rows | 5 | 5 | 36 | 0 |
+| Ran: same shape, different values | 52 | 44 | 272 | 5 |
+| **Wrong in total** | **117** | **1,985** | **1,391** | **20** |
 
 ### Examples
 
@@ -252,6 +255,44 @@ SELECT DISTINCT c.lap_number FROM race_control c JOIN sessions s ON s.session_ke
 SELECT rc.date FROM race_control rc JOIN sessions s ON s.session_key = rc.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2023 AND m.meeting_name = 'Monaco Grand Prix' AND rc.flag IN ('YELLOW', 'DOUBLE YELLOW')
 ```
 
+**finetuned-gguf**: Ran: different number of columns (tables, aggregation differ). What was ALO's net position change at the 2024 Australian Grand Prix, start to finish?
+
+```sql
+-- gold
+SELECT g.position AS grid, r.position AS finish, g.position - r.position AS places_gained FROM session_results r JOIN starting_grid g ON g.session_key = r.session_key AND g.driver_number = r.driver_number JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2024 AND m.meeting_name = 'Australian Grand Prix' AND d.name_acronym = 'ALO'
+-- finetuned-gguf
+SELECT SUM(l.gap_to_leader_s) AS net_position_s FROM laps l JOIN sessions s ON s.session_key = l.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = l.session_key AND d.driver_number = l.driver_number WHERE s.session_name = 'Race' AND m.year = 2024 AND m.meeting_name = 'Australian Grand Prix' AND d.name_acronym = 'ALO'
+```
+
+**finetuned-gguf**: Ran: same shape, different values. How fast did BOR go at the speed trap in the 2026 São Paulo GP, at best?
+
+```sql
+-- gold
+SELECT MAX(l.st_speed) AS top_speed_kmh FROM laps l JOIN sessions s ON s.session_key = l.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = l.session_key AND d.driver_number = l.driver_number WHERE s.session_name = 'Race' AND m.year = 2026 AND m.meeting_name ILIKE '%São Paulo%' AND d.name_acronym = 'BOR'
+-- finetuned-gguf
+SELECT MAX(l.i2_speed) AS i2_speed_kph FROM laps l JOIN sessions s ON s.session_key = l.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = l.session_key AND d.driver_number = l.driver_number WHERE s.session_name = 'Race' AND m.year = 2026 AND m.meeting_name ILIKE '%São Paulo%' AND d.name_acronym = 'BOR'
+```
+
+**finetuned-gguf**: Database: unknown column. What was SAI's net position change at the 2023 race in Saudi Arabia, start to finish?
+
+```sql
+-- gold
+SELECT g.position AS grid, r.position AS finish, g.position - r.position AS places_gained FROM session_results r JOIN starting_grid g ON g.session_key = r.session_key AND g.driver_number = r.driver_number JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2023 AND m.country_name = 'Saudi Arabia' AND d.name_acronym = 'SAI'
+-- finetuned-gguf
+SELECT SUM(r.position - g.position) AS net_position_change FROM session_results r JOIN starting_grid g ON g.session_key = r.session_key AND g.driver_number = r.driver_number JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key WHERE s.session_name = 'Race' AND m.year = 2023 AND m.country_name = 'Saudi Arabia' AND r.name_acronym = 'SAI'
+```
+Database: `column r.name_acronym does not exist`
+
+**finetuned-gguf**: Database: other error. How many places did Charles Leclerc gain or lose from grid to flag at the 2025 Monaco Grand Prix?
+
+```sql
+-- gold
+SELECT g.position AS grid, r.position AS finish, g.position - r.position AS places_gained FROM session_results r JOIN starting_grid g ON g.session_key = r.session_key AND g.driver_number = r.driver_number JOIN sessions s ON s.session_key = r.session_key JOIN meetings m ON m.meeting_key = s.meeting_key JOIN session_drivers d ON d.session_key = r.session_key AND d.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name = 'Monaco Grand Prix' AND d.full_name ILIKE 'Charles Leclerc'
+-- finetuned-gguf
+SELECT SUM(CASE WHEN r.position > g.position THEN 1 ELSE -1 END) AS places_gained_lose, g.position AS grid, r.position AS flag FROM session_results r JOIN starting_grid g ON g.session_key = r.session_key AND g.driver_number = r.driver_number WHERE s.session_name = 'Race' AND m.year = 2025 AND m.meeting_name = 'Monaco Grand Prix' AND d.full_name ILIKE 'Charles Leclerc'
+```
+Database: `missing FROM-clause entry for table "s"`
+
 ## What answered
 
 | System | Model | Adapter | Prompt | Hardware |
@@ -259,3 +300,4 @@ SELECT rc.date FROM race_control rc JOIN sessions s ON s.session_key = rc.sessio
 | finetuned | `Qwen/Qwen2.5-Coder-1.5B-Instruct` @ `e3b23484d3a9` | `Parranasian-Parrapeero/pitwall-sql-qwen2.5-coder-1.5b-qlora` @ `91b80e2f4f10` | v1, 0 examples | Tesla T4 (CUDA 13.0, 1 visible), fp16 |
 | base-1.5b | `Qwen/Qwen2.5-Coder-1.5B-Instruct` @ `e3b23484d3a9` | - | v1, 0 examples | Tesla T4 (CUDA 13.0, 1 visible), fp16 |
 | base-7b | `Qwen/Qwen2.5-Coder-7B-Instruct` @ `c03e6d358207` | - | v1, 3 examples | Tesla T4 (CUDA 13.0, 1 visible), fp16 |
+| finetuned-gguf | `pitwall-sql` | - | v1, 0 examples | hosted: http://127.0.0.1:8081/v1 |

@@ -6,6 +6,17 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- The served model's results (PW-26): `finetuned-gguf`, the Q4_K_M GGUF in llama.cpp on
+  a laptop CPU, scores 86.7% on the template sample and 35.8% on the free-form set, at
+  4.7 s a question (median, warm cache). In `results/`, `docs/serving.md`, ADR 6, the
+  comparison summary and the README.
+
+### Fixed
+
+- The served prompt is about 1,150 tokens, not 2,300 (measured).
+
 ## [0.4.1] - 2026-12-30
 
 ### Added

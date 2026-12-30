@@ -5,7 +5,7 @@ backend is a URL, a model name and a prompt:
 
 - ``finetuned``: the fine-tuned 1.5B model (PW-24) as a 4-bit GGUF in llama-server, with
   the exact prompt it was trained on and no examples. The system message (instructions and
-  schema, about 2,300 tokens) is the same for every question and comes first, so the
+  schema, about 1,150 tokens) is the same for every question and comes first, so the
   server keeps it in its prompt cache and reads only the question each time
   (``cache_prompt``); the reply reports how many prompt tokens came from the cache.
 - ``groq``: gpt-oss-120b on Groq with three worked examples, the prompted system that
