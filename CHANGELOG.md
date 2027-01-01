@@ -6,7 +6,14 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-31
+
 ### Added
+
+- The release now also builds the Docker image for linux/amd64 and linux/arm64 and pushes
+  it to GitHub Container Registry as `ghcr.io/dawoodikram482/pitwall-sql:<version>`
+  (also `<major>.<minor>` and `latest`), for the always-on stack on the Oracle Ampere VM
+  (PW-28).
 
 - The served model's results (PW-26): `finetuned-gguf`, the Q4_K_M GGUF in llama.cpp on
   a laptop CPU, scores 86.7% on the template sample and 35.8% on the free-form set, at
